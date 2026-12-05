@@ -1,0 +1,61 @@
+alertmanager-1  | ts=2026-12-05T08:02:50.194Z caller=main.go:181 level=info msg="Starting Alertmanager" version="(version=0.27.0, branch=HEAD, revision=0aa3c2aad14cff039931923ab16b26b7481783b5)"
+alertmanager-1  | ts=2026-12-05T08:02:50.194Z caller=main.go:182 level=info build_context="(go=go1.21.7, platform=linux/arm64, user=root@2024b1e0f6e3, date=20240228-11:47:50, tags=netgo)"
+alertmanager-1  | ts=2026-12-05T08:02:50.194Z caller=cluster.go:174 level=debug component=cluster msg="resolved peers to following addresses" peers=
+alertmanager-1  | ts=2026-12-05T08:02:50.195Z caller=cluster.go:186 level=info component=cluster msg="setting advertise address explicitly" addr=172.18.0.2 port=9094
+alertmanager-1  | ts=2026-12-05T08:02:50.195Z caller=delegate.go:236 level=debug component=cluster received=NotifyJoin node=01M92KMB6K0JK3KV97YKYH9QVK addr=172.18.0.2:9094
+alertmanager-1  | ts=2026-12-05T08:02:50.196Z caller=nflog.go:275 level=debug component=nflog msg="notification log snapshot file doesn't exist" err="open /alertmanager/nflog: no such file or directory"
+alertmanager-1  | ts=2026-12-05T08:02:50.196Z caller=silence.go:355 level=debug component=silences msg="silences snapshot file doesn't exist" err="open /alertmanager/silences: no such file or directory"
+alertmanager-1  | ts=2026-12-05T08:02:50.196Z caller=cluster.go:268 level=debug component=cluster msg="joined cluster" peers=0
+alertmanager-1  | ts=2026-12-05T08:02:50.196Z caller=cluster.go:683 level=info component=cluster msg="Waiting for gossip to settle..." interval=2s
+alertmanager-1  | ts=2026-12-05T08:02:50.206Z caller=main.go:348 level=debug externalURL=http://ae3381f4fdb0:9093
+alertmanager-1  | ts=2026-12-05T08:02:50.206Z caller=coordinator.go:113 level=info component=configuration msg="Loading configuration file" file=/etc/alertmanager/alertmanager.yml
+alertmanager-1  | ts=2026-12-05T08:02:50.206Z caller=coordinator.go:126 level=info component=configuration msg="Completed loading of configuration file" file=/etc/alertmanager/alertmanager.yml
+alertmanager-1  | ts=2026-12-05T08:02:50.207Z caller=main.go:495 level=debug routePrefix=/
+alertmanager-1  | ts=2026-12-05T08:02:50.208Z caller=tls_config.go:313 level=info msg="Listening on" address=[::]:9093
+alertmanager-1  | ts=2026-12-05T08:02:50.208Z caller=tls_config.go:316 level=info msg="TLS is disabled." http2=false address=[::]:9093
+alertmanager-1  | ts=2026-12-05T08:02:52.196Z caller=cluster.go:708 level=info component=cluster msg="gossip not settled" polls=0 before=0 now=1 elapsed=2.000347959s
+alertmanager-1  | ts=2026-12-05T08:02:54.200Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=4.004058169s
+alertmanager-1  | ts=2026-12-05T08:02:56.201Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=6.004832253s
+alertmanager-1  | ts=2026-12-05T08:02:58.201Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=8.005474212s
+alertmanager-1  | ts=2026-12-05T08:03:00.203Z caller=cluster.go:700 level=info component=cluster msg="gossip settled; proceeding" elapsed=10.006826297s
+alertmanager-1  | ts=2026-12-05T08:03:04.181Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][active]
+alertmanager-1  | ts=2026-12-05T08:03:14.183Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][active]]
+alertmanager-1  | ts=2026-12-05T08:03:15.307Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" alerts=[NvdaDriftDetected[9833458][active]] msg="Notify success" attempts=1 duration=1.123369875s
+alertmanager-1  | ts=2026-12-05T08:03:24.182Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:03:34.184Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:03:34.502Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" alerts=[NvdaDataValidationFailures[ef34b32][active]] msg="Notify success" attempts=1 duration=318.138167ms
+alertmanager-1  | ts=2026-12-05T08:04:14.180Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][active]
+alertmanager-1  | ts=2026-12-05T08:04:14.183Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][active]]
+alertmanager-1  | ts=2026-12-05T08:04:34.182Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:04:34.183Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:04:44.182Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:05:14.183Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:05:14.905Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" alerts=[NvdaDriftDetected[9833458][resolved]] msg="Notify success" attempts=1 duration=721.251375ms
+alertmanager-1  | ts=2026-12-05T08:05:34.184Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:05:44.183Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:05:54.176Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:05:54.177Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:06:34.185Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:06:54.180Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:07:04.181Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:07:04.181Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:07:14.178Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][active]
+alertmanager-1  | ts=2026-12-05T08:07:34.190Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:08:04.181Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][active]]
+alertmanager-1  | ts=2026-12-05T08:08:04.182Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:08:04.680Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" alerts=[NvdaDriftDetected[9833458][active]] msg="Notify success" attempts=1 duration=497.915833ms
+alertmanager-1  | ts=2026-12-05T08:08:24.179Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][active]
+alertmanager-1  | ts=2026-12-05T08:08:34.194Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:08:44.180Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:09:04.182Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:09:04.522Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" alerts=[NvdaDriftDetected[9833458][resolved]] msg="Notify success" attempts=1 duration=339.370376ms
+alertmanager-1  | ts=2026-12-05T08:09:14.181Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:09:34.197Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:09:54.180Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:09:54.181Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:10:24.180Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:10:34.197Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
+alertmanager-1  | ts=2026-12-05T08:11:04.176Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDriftDetected[9833458][resolved]
+alertmanager-1  | ts=2026-12-05T08:11:04.177Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDriftDetected\"}" msg=flushing alerts=[NvdaDriftDetected[9833458][resolved]]
+alertmanager-1  | ts=2026-12-05T08:11:34.179Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaDataValidationFailures[ef34b32][active]
+alertmanager-1  | ts=2026-12-05T08:11:34.198Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaDataValidationFailures\"}" msg=flushing alerts=[NvdaDataValidationFailures[ef34b32][active]]
