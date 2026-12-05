@@ -1,0 +1,86 @@
+# Kubernetes (Minikube) deployment: bonus. Apply with:  kubectl apply -f k8s/nvda.yaml
+# Image: built from deploy/render/app.Dockerfile (dataset baked in from the DVC store), then
+#   minikube image load nvda-app:k8s
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nvda
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nvda-config
+  namespace: nvda
+data:
+  ROLL_NO: "22I-1157"
+  DATA_MODE: "offline"          # replay mode must run with replicas: 1 (single decision-maker per event)
+  DATASET_PATH: "/data/nvda.csv"
+  EVIDENCE_PATH: "/evidence"
+  STATE_PATH: "/state"
+  POLL_SECONDS: "5"
+  BARS_LIMIT: "750"
+  PORT: "8000"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nvda-app
+  namespace: nvda
+  labels: {app: nvda-app}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: nvda-app}
+  template:
+    metadata:
+      labels: {app: nvda-app}
+    spec:
+      containers:
+        - name: app
+          image: nvda-app:k8s
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000, name: http}]
+          envFrom: [{configMapRef: {name: nvda-config}}]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          startupProbe:            # allows time for bootstrap training on first start
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          readinessProbe:          # /ready returns 503 until a verified model is loaded
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: state, mountPath: /state}
+            - {name: evidence, mountPath: /evidence}
+      volumes:
+        - {name: state, emptyDir: {}}
+        - {name: evidence, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nvda-app
+  namespace: nvda
+spec:
+  type: NodePort
+  selector: {app: nvda-app}
+  ports: [{port: 8000, targetPort: http, nodePort: 30800, name: http}]
+---
+# Scales the read-only API/dashboard (offline mode). Keep replicas at 1 in replay mode.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nvda-app
+  namespace: nvda
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: nvda-app}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}

@@ -8,8 +8,9 @@ exactly once per event, and retrains, gates and promotes or rejects models
 with no manual steps.
 
 > **Live deployment:** **https://nvda-22i-1157.onrender.com** (dashboard + API: `/health`, `/ready`,
-> `/prediction/latest`, `/metrics`, `/agent/status`). Hosted on Render's free tier from
-> `deploy/render/app.Dockerfile`. The first request after an idle period can take about 50 s while
+> `/prediction/latest`, `/metrics`, `/agent/status`), with the **Grafana operations dashboard embedded**
+> (Grafana: https://nvda-22i-1157-grafana.onrender.com · Prometheus scraping the app:
+> https://nvda-22i-1157-prometheus.onrender.com). Three free Render services built from `deploy/render/`. The first request after an idle period can take about 50 s while
 > the instance wakes up.
 
 | Document | Contents |
