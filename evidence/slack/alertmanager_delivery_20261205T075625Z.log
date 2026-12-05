@@ -1,0 +1,37 @@
+alertmanager-1  | ts=2026-12-05T07:14:31.994Z caller=main.go:181 level=info msg="Starting Alertmanager" version="(version=0.27.0, branch=HEAD, revision=0aa3c2aad14cff039931923ab16b26b7481783b5)"
+alertmanager-1  | ts=2026-12-05T07:14:31.994Z caller=main.go:182 level=info build_context="(go=go1.21.7, platform=linux/arm64, user=root@2024b1e0f6e3, date=20240228-11:47:50, tags=netgo)"
+alertmanager-1  | ts=2026-12-05T07:14:31.994Z caller=cluster.go:174 level=debug component=cluster msg="resolved peers to following addresses" peers=
+alertmanager-1  | ts=2026-12-05T07:14:31.994Z caller=cluster.go:186 level=info component=cluster msg="setting advertise address explicitly" addr=172.18.0.3 port=9094
+alertmanager-1  | ts=2026-12-05T07:14:31.995Z caller=delegate.go:236 level=debug component=cluster received=NotifyJoin node=01M92GVWXTAE19K776P840RV0R addr=172.18.0.3:9094
+alertmanager-1  | ts=2026-12-05T07:14:31.995Z caller=nflog.go:275 level=debug component=nflog msg="notification log snapshot file doesn't exist" err="open /alertmanager/nflog: no such file or directory"
+alertmanager-1  | ts=2026-12-05T07:14:31.995Z caller=silence.go:355 level=debug component=silences msg="silences snapshot file doesn't exist" err="open /alertmanager/silences: no such file or directory"
+alertmanager-1  | ts=2026-12-05T07:14:31.995Z caller=cluster.go:268 level=debug component=cluster msg="joined cluster" peers=0
+alertmanager-1  | ts=2026-12-05T07:14:31.995Z caller=cluster.go:683 level=info component=cluster msg="Waiting for gossip to settle..." interval=2s
+alertmanager-1  | ts=2026-12-05T07:14:32.010Z caller=main.go:348 level=debug externalURL=http://cdf3fea4b794:9093
+alertmanager-1  | ts=2026-12-05T07:14:32.010Z caller=coordinator.go:113 level=info component=configuration msg="Loading configuration file" file=/etc/alertmanager/alertmanager.yml
+alertmanager-1  | ts=2026-12-05T07:14:32.010Z caller=coordinator.go:126 level=info component=configuration msg="Completed loading of configuration file" file=/etc/alertmanager/alertmanager.yml
+alertmanager-1  | ts=2026-12-05T07:14:32.011Z caller=main.go:495 level=debug routePrefix=/
+alertmanager-1  | ts=2026-12-05T07:14:32.011Z caller=tls_config.go:313 level=info msg="Listening on" address=[::]:9093
+alertmanager-1  | ts=2026-12-05T07:14:32.012Z caller=tls_config.go:316 level=info msg="TLS is disabled." http2=false address=[::]:9093
+alertmanager-1  | ts=2026-12-05T07:14:34.000Z caller=cluster.go:708 level=info component=cluster msg="gossip not settled" polls=0 before=0 now=1 elapsed=2.004131835s
+alertmanager-1  | ts=2026-12-05T07:14:36.000Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=4.004376877s
+alertmanager-1  | ts=2026-12-05T07:14:38.000Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=6.00494692s
+alertmanager-1  | ts=2026-12-05T07:14:40.001Z caller=cluster.go:705 level=debug component=cluster msg="gossip looks settled" elapsed=8.005402546s
+alertmanager-1  | ts=2026-12-05T07:14:42.001Z caller=cluster.go:700 level=info component=cluster msg="gossip settled; proceeding" elapsed=10.005943838s
+alertmanager-1  | ts=2026-12-05T07:19:24.301Z caller=dispatch.go:164 level=debug component=dispatcher msg="Received alert" alert=NvdaAlertPathTest[dd9261b][active]
+alertmanager-1  | ts=2026-12-05T07:19:34.306Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][active]]
+alertmanager-1  | ts=2026-12-05T07:19:35.861Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" alerts=[NvdaAlertPathTest[dd9261b][active]] msg="Notify success" attempts=1 duration=1.553080125s
+alertmanager-1  | ts=2026-12-05T07:20:34.312Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][active]]
+alertmanager-1  | ts=2026-12-05T07:21:34.316Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][active]]
+alertmanager-1  | ts=2026-12-05T07:22:34.323Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][active]]
+alertmanager-1  | ts=2026-12-05T07:23:34.325Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][active]]
+alertmanager-1  | ts=2026-12-05T07:24:34.326Z caller=dispatch.go:516 level=debug component=dispatcher aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" msg=flushing alerts=[NvdaAlertPathTest[dd9261b][resolved]]
+alertmanager-1  | ts=2026-12-05T07:24:36.849Z caller=notify.go:860 level=debug component=dispatcher receiver=slack integration=slack[0] aggrGroup="{}:{alertname=\"NvdaAlertPathTest\"}" alerts=[NvdaAlertPathTest[dd9261b][resolved]] msg="Notify success" attempts=1 duration=2.521905793s
+alertmanager-1  | ts=2026-12-05T07:29:32.090Z caller=nflog.go:334 level=debug component=nflog msg="Running maintenance"
+alertmanager-1  | ts=2026-12-05T07:29:32.090Z caller=silence.go:413 level=debug component=silences msg="Running maintenance"
+alertmanager-1  | ts=2026-12-05T07:29:32.094Z caller=silence.go:421 level=debug component=silences msg="Maintenance done" duration=4.032375ms size=0
+alertmanager-1  | ts=2026-12-05T07:29:32.095Z caller=nflog.go:341 level=debug component=nflog msg="Maintenance done" duration=5.513ms size=94
+alertmanager-1  | ts=2026-12-05T07:44:53.342Z caller=nflog.go:334 level=debug component=nflog msg="Running maintenance"
+alertmanager-1  | ts=2026-12-05T07:44:53.342Z caller=silence.go:413 level=debug component=silences msg="Running maintenance"
+alertmanager-1  | ts=2026-12-05T07:44:53.347Z caller=silence.go:421 level=debug component=silences msg="Maintenance done" duration=4.009625ms size=0
+alertmanager-1  | ts=2026-12-05T07:44:53.347Z caller=nflog.go:341 level=debug component=nflog msg="Maintenance done" duration=4.729167ms size=94
