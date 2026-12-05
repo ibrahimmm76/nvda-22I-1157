@@ -6,14 +6,14 @@ groups:
         for: 0s
         labels: {severity: warning}
         annotations:
-          summary: "NVDA drift detected (max KS statistic {{ $value }})"
+          summary: 'NVDA drift detected (max KS statistic {{ with query "nvda_drift_statistic" }}{{ . | first | value | printf "%.3f" }}{{ end }})'
           description: "Data or performance drift flagged by the agent; automatic retraining has been requested."
       - alert: NvdaDataValidationFailures
         expr: increase(nvda_data_validation_failures_total[10m]) > 0
         for: 0s
         labels: {severity: warning}
         annotations:
-          summary: "Invalid market data received ({{ $value }} rows in 10m)"
+          summary: "Invalid market data received (~{{ $value | printf \"%.0f\" }} rows in 10m)"
           description: "Malformed bars were rejected; see agent_events.jsonl VALIDATE records."
       - alert: NvdaSubmissionFailures
         expr: increase(nvda_submission_failures_total[10m]) > 0

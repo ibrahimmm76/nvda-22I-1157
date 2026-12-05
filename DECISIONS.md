@@ -256,7 +256,12 @@ QUALITY_CHECK, PROMOTE and REJECT. Each call is written to
    already in use" on port 5000, which the macOS AirPlay Receiver uses. The
    MLflow host port is now `${MLFLOW_HOST_PORT:-5050}`; containers still use
    `mlflow:5000` internally.
-8. In the sandbox Docker build, pip failed TLS behind a corporate proxy. This
+8. **Alert text bugs** (seen in the real Slack messages): `NvdaDriftDetected` printed
+   "max KS statistic 1", because `$value` is the 0/1 flag of `nvda_drift_detected == 1`,
+   and the validation alert showed "1.157 rows", because Prometheus extrapolates
+   `increase()`. Fixed by querying `nvda_drift_statistic` in the annotation template and
+   rounding the count.
+9. In the sandbox Docker build, pip failed TLS behind a corporate proxy. This
    was a development-environment issue only, worked around with a local build
    file that is not committed; the repo `Dockerfile` is unchanged.
 
