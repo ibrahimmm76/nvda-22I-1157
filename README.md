@@ -33,7 +33,7 @@ curl localhost:8000/ready         # {"ready":true,"model_version":"nvda-v1"} aft
 | Service | URL |
 |---|---|
 | Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`) |
-| MLflow | http://localhost:5000 (experiment `nvda-direction`) |
+| MLflow | http://localhost:5050 (experiment `nvda-direction`; host port set by `MLFLOW_HOST_PORT`, because macOS uses 5000 for AirPlay) |
 | Prometheus | http://localhost:9090 (alert rules under *Alerts*) |
 | Grafana | http://localhost:3000 (admin / `GRAFANA_ADMIN_PASSWORD`, dashboard *NVDA → Operations*) |
 | Alertmanager | http://localhost:9093 |

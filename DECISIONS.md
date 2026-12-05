@@ -228,7 +228,11 @@ QUALITY_CHECK, PROMOTE and REJECT. Each call is written to
    MISSED. Decisions are now keyed by `(session_id, event_id)`, rehearsals run
    in a separate compose project with separate volumes, and a regression test
    was added.
-7. In the sandbox Docker build, pip failed TLS behind a corporate proxy. This
+7. **Port clash on macOS**: `docker compose up` failed with "bind: address
+   already in use" on port 5000, which the macOS AirPlay Receiver uses. The
+   MLflow host port is now `${MLFLOW_HOST_PORT:-5050}`; containers still use
+   `mlflow:5000` internally.
+8. In the sandbox Docker build, pip failed TLS behind a corporate proxy. This
    was a development-environment issue only, worked around with a local build
    file that is not committed; the repo `Dockerfile` is unchanged.
 
