@@ -85,7 +85,7 @@ services:
       - >
         printf '%s' "$${SLACK_WEBHOOK_URL}" > /tmp/slack_url &&
         exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml
-        --storage.path=/alertmanager
+        --storage.path=/alertmanager --log.level=debug
     environment:
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
     volumes:

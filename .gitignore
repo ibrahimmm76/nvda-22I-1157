@@ -13,3 +13,5 @@ mlflow_data/
 /data/nvda.csv
 .dvc/tmp
 .dvc/cache
+.env.*
+!.env.example
