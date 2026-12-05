@@ -38,6 +38,12 @@ from .registry import Registry
 log = logging.getLogger(__name__)
 
 
+def _key(session_id: str | None, event_id: str | None) -> str:
+    """Decisions are unique per (session_id, event_id): event ids like evt-0001 repeat across
+    sessions (e.g. a mock rehearsal followed by the real replay on the same volume)."""
+    return f"{session_id}|{event_id}"
+
+
 def _parse_utc(s: str | None) -> float | None:
     if not s:
         return None
@@ -87,7 +93,7 @@ class Agent:
         # a second (conflicting) decision for an already accepted event
         for rec in read_jsonl(self.s.evidence_path / "predictions.jsonl"):
             if rec.get("http_status") in (200, 201) and rec.get("receipt"):
-                st["accepted"][rec["event_id"]] = {"payload": rec["payload"], "receipt": rec["receipt"]}
+                st["accepted"][_key(rec.get("session_id"), rec["event_id"])] = {"payload": rec["payload"], "receipt": rec["receipt"]}
         return st
 
     def _save_state(self) -> None:
@@ -267,7 +273,7 @@ class Agent:
             self._on_open(sess)
         elif phase == "CLOSED":
             self.status["state"] = "CLOSED"
-            self._recover_receipt(sess.get("event_id"))
+            self._recover_receipt(sess.get("session_id"), sess.get("event_id"))
         elif phase == "FINISHED":
             self._on_finished(sess)
         return interval
@@ -284,28 +290,30 @@ class Agent:
                                                   "valid": len(rep.valid)})
             self._align_model_with_visible_data()
 
-    def _align_model_with_visible_data(self) -> None:
+    def _align_model_with_visible_data(self, upto: str | None = None, event_id: str | None = None) -> None:
         """If the serving model was fitted on data later than what the server says is visible
         (possible when the dev CSV overlaps the replay window), it would leak future labels and
         every forecast would be refused by the leakage guard. WAITING has no deadline, so retrain
         synchronously on visible history only."""
+        rows = [h for h in self.history if upto is None or h["date"] <= upto]
         e = self.registry.serving_entry()
-        if not e or not self.history or e["trained_through"] <= self.history[-1]["date"]:
+        if not e or not rows or e["trained_through"] <= rows[-1]["date"]:
             return
         req = {"reason": "model_ahead_of_visible_data", "trained_through": e["trained_through"],
-               "visible_through": self.history[-1]["date"]}
-        self._event(None, "RETRAIN_REQUESTED", "QUEUED", req, e["version"])
-        self._retrain(None, req, list(self.history))
+               "visible_through": rows[-1]["date"]}
+        self._event(event_id, "RETRAIN_REQUESTED", "QUEUED", req, e["version"])
+        self._retrain(event_id, req, rows)
 
     def _on_open(self, sess: dict) -> None:
         eid = sess.get("event_id")
         if not eid:
             return
-        if eid in self.st["accepted"]:
+        k = _key(sess.get("session_id"), eid)
+        if k in self.st["accepted"]:
             self.status["state"] = "SUBMITTED"
             return  # a repeated poll is not a new trading day
-        if eid in self.st["pending"]:
-            self._submit(eid, self.st["pending"][eid], sess)   # restart: same payload
+        if k in self.st["pending"]:
+            self._submit(eid, self.st["pending"][k], sess)   # restart: same payload
             return
         self.process_event(sess)
 
@@ -340,6 +348,12 @@ class Agent:
             self.st["events_seen"] += 1
         self._settle_labels()
         df = D.to_frame([h for h in self.history if h["date"] <= as_of]) if self.history else None
+        e = self.registry.serving_entry()
+        if e and as_of and e["trained_through"] > as_of and \
+                not (self._retrain_thread and self._retrain_thread.is_alive()):
+            # warm-up was missed (e.g. service started after WAITING): realign now. A fit takes
+            # about a second, far inside the event window, and prevents a MODEL_UNAVAILABLE abstention.
+            self._align_model_with_visible_data(upto=as_of, event_id=eid)
         drift = self._drift_check(eid, df)
         payload = self._decide(event_id=eid, session_id=sess.get("session_id"), as_of=as_of,
                                target_date=target, received=received,
@@ -349,7 +363,7 @@ class Agent:
             self.st["forecasts"][as_of] = {"p": payload["probability_up"], "target": target,
                                            "baseline_p": self._baseline_now(df)}
         with self.lock:
-            self.st["pending"][eid] = payload       # persist BEFORE sending
+            self.st["pending"][_key(sess.get("session_id"), eid)] = payload   # persist BEFORE sending
             self.st["last_event_id"] = eid
             self._save_state()
         self.latest_payload = payload
@@ -383,8 +397,9 @@ class Agent:
         resp = retry_post(self.client.post_prediction, payload, deadline, on_attempt, sleep=self.sleep)
         if resp.status in (200, 201) and isinstance(resp.body, dict) and resp.body.get("receipt_id"):
             with self.lock:
-                self.st["accepted"][eid] = {"payload": payload, "receipt": resp.body}
-                self.st["pending"].pop(eid, None)
+                self.st["accepted"][_key(payload.get("session_id"), eid)] = {"payload": payload,
+                                                                              "receipt": resp.body}
+                self.st["pending"].pop(_key(payload.get("session_id"), eid), None)
                 self.st["last_receipt_id"] = resp.body["receipt_id"]
                 self._save_state()
             self.status.update(state="SUBMITTED", last_receipt_id=resp.body["receipt_id"])
@@ -395,24 +410,25 @@ class Agent:
                         payload.get("model_version"))
         else:
             if resp.status == 409:
-                self.st["pending"].pop(eid, None)   # closed/conflict: never send a revision
+                self.st["pending"].pop(_key(payload.get("session_id"), eid), None)   # never send a revision
                 self._save_state()
             self.status["state"] = "SUBMIT_FAILED"
             self._event(eid, "SUBMIT", f"FAILED_{resp.status}", {"error": resp.error},
                         payload.get("model_version"))
         return resp
 
-    def _recover_receipt(self, eid: str | None) -> None:
-        if eid and eid in self.st["pending"] and eid not in self.st["accepted"]:
-            p = self.st["pending"][eid]
+    def _recover_receipt(self, sid: str | None, eid: str | None) -> None:
+        k = _key(sid, eid)
+        if eid and k in self.st["pending"] and k not in self.st["accepted"]:
+            p = self.st["pending"][k]
             resp = self.client.post_prediction(p)   # identical retry may return original receipt
             append_jsonl(self.ev.predictions, {
                 "timestamp_utc": utcnow(), "roll_no": self.s.roll_no, "session_id": p["session_id"],
                 "event_id": eid, "attempt_no": -1, "payload": p, "http_status": resp.status,
                 "receipt": resp.body if resp.status in (200, 201) else None, "error": resp.error})
             if resp.status in (200, 201):
-                self.st["accepted"][eid] = {"payload": p, "receipt": resp.body}
-            self.st["pending"].pop(eid, None)
+                self.st["accepted"][k] = {"payload": p, "receipt": resp.body}
+            self.st["pending"].pop(k, None)
             self._save_state()
 
     def _on_finished(self, sess: dict) -> None:

@@ -94,6 +94,7 @@ def test_crash_between_persist_and_send_resends_identical_payload(env):
         agent.step()
     pending = json.loads((s.state_path / "agent_state.json").read_text())["pending"]
     eid = market.event_id
+    pending = {k.split("|", 1)[1]: v for k, v in pending.items()}
     assert eid in pending and eid not in market.predictions
     restarted = new_agent(s, http)
     restarted.ensure_model()
@@ -213,3 +214,33 @@ def test_model_trained_past_visible_data_is_realigned_during_warmup(settings_fac
     market.advance()
     agent.step()
     assert market.predictions[market.event_id]["payload"]["status"] == "PREDICTED"
+
+
+def test_missed_warmup_realigns_before_first_decision(settings_factory):
+    rows = make_rows(700)
+    s = settings_factory("replay", rows_=rows)
+    market = MockMarket(rows, 620)
+    http = TestClient(create_mock_app(market))
+    agent = Agent(s, MarketClient("http://testserver", "test-token", http=http), sleep=lambda _: None)
+    agent.ensure_model()
+    market.advance()                                    # agent never saw WAITING
+    agent.step()
+    p = market.predictions[market.event_id]["payload"]
+    assert p["status"] == "PREDICTED" and p["trained_through"] <= p["as_of"]
+
+
+def test_same_event_id_in_a_new_session_is_a_new_decision(settings_factory):
+    """A rehearsal's evt-0001 must not block the real replay's evt-0001 (different session)."""
+    rows = make_rows(700)
+    s, market, http, agent = build(settings_factory, rows, 650)
+    market.advance()
+    agent.step()
+    assert "evt-0001" in market.predictions
+    market2 = MockMarket(rows, 650, session_id="real-01")
+    http2 = TestClient(create_mock_app(market2))
+    s2 = s.__class__(**{**s.__dict__, "session_id": "real-01"})
+    agent2 = Agent(s2, MarketClient("http://testserver", "test-token", http=http2), sleep=lambda _: None)
+    agent2.ensure_model()
+    market2.advance()
+    agent2.step()
+    assert "evt-0001" in market2.predictions
