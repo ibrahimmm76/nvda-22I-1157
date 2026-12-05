@@ -1,0 +1,45 @@
+# Render Blueprint (render.com → New → Blueprint → this repo). Three free web services.
+# Free services sleep after 15 min without inbound traffic: Prometheus scrapes the app every
+# 15 s (keeps it awake); add a free uptime monitor for the Prometheus and Grafana URLs.
+# Secrets (MARKET_API_TOKEN, SLACK_WEBHOOK_URL) are entered in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: nvda-22i-1157
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/app.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - {key: PORT, value: "8000"}
+      - {key: ROLL_NO, value: "22I-1157"}
+      - {key: DATA_MODE, value: offline}
+      - {key: DATASET_PATH, value: /data/nvda.csv}
+      - {key: EVIDENCE_PATH, value: /evidence}
+      - {key: STATE_PATH, value: /state}
+      - {key: POLL_SECONDS, value: "5"}
+      - {key: BARS_LIMIT, value: "750"}
+      - {key: GRAFANA_PUBLIC_URL, value: "https://nvda-22i-1157-grafana.onrender.com"}
+      - {key: MARKET_API_URL, sync: false}
+      - {key: MARKET_API_TOKEN, sync: false}
+      - {key: SESSION_ID, sync: false}
+  - type: web
+    name: nvda-22i-1157-prometheus
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/prometheus.Dockerfile
+    dockerContext: .
+    healthCheckPath: /-/ready
+    envVars:
+      - {key: PORT, value: "9090"}
+      - {key: APP_HOST, value: "nvda-22i-1157.onrender.com"}
+  - type: web
+    name: nvda-22i-1157-grafana
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/grafana.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - {key: PORT, value: "3000"}
+      - {key: PROMETHEUS_URL, value: "https://nvda-22i-1157-prometheus.onrender.com"}

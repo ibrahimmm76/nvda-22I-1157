@@ -65,6 +65,15 @@ def create_app(agent: Agent | None = None, start_agent: bool = True) -> FastAPI:
     def index():
         return HTMLResponse(page.read_text(encoding="utf-8"))
 
+    @app.get("/dashboard/config")
+    def dashboard_config():
+        """Public, non-secret UI settings (where to load the embedded Grafana dashboard from)."""
+        import os
+        url = os.environ.get("GRAFANA_PUBLIC_URL", "").strip().rstrip("/")
+        return {"grafana_url": url or None,
+                "grafana_dashboard": f"{url}/d/nvda-ops/nvda?orgId=1&kiosk&refresh=10s&theme=light"
+                if url else None}
+
     @app.get("/dashboard/data")
     def dashboard_data():
         a = holder["agent"]

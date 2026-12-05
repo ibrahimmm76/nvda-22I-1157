@@ -216,6 +216,15 @@ QUALITY_CHECK, PROMOTE and REJECT. Each call is written to
   read-only API and an anonymous Grafana viewer; unauthenticated services stay
   on loopback.
 
+- **Render fallback (with Grafana)**: while Azure verification was pending, a no-card
+  free host was needed and Grafana had to appear on the public page. Render runs single
+  containers, so the stack is split into 3 free web services (app, Prometheus, Grafana)
+  with configs baked into images. Grafana is embedded through an iframe
+  (`GF_SECURITY_ALLOW_EMBEDDING`, anonymous Viewer, `SameSite=None; Secure` cookies,
+  because the services are different `onrender.com` subdomains). Known trade-offs: sleep
+  after 15 min idle (mitigated by Prometheus scraping the app every 15 s plus an uptime
+  monitor), an ephemeral disk, and no MLflow or Alertmanager in this variant.
+
 ## D10. Risks and mitigations
 | Risk | Mitigation |
 |---|---|

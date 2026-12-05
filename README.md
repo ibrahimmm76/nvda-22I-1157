@@ -32,7 +32,7 @@ curl localhost:8000/ready         # {"ready":true,"model_version":"nvda-v1"} aft
 
 | Service | URL |
 |---|---|
-| **Web dashboard** | http://localhost:8000/ : latest forecast, model quality vs. baseline, drift statistics, recent decisions, model lifecycle (refreshes every 10 s) |
+| **Web dashboard** | http://localhost:8000/ : latest forecast, model quality vs. baseline, drift statistics, recent decisions, model lifecycle, plus the **embedded Grafana operations dashboard** (refreshes every 10 s; Grafana location from `GRAFANA_PUBLIC_URL`) |
 | Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`, `/dashboard/data`) |
 | MLflow | http://localhost:5050 (experiment `nvda-direction`; host port set by `MLFLOW_HOST_PORT`, because macOS uses 5000 for AirPlay) |
 | Prometheus | http://localhost:9090 (alert rules under *Alerts*) |
@@ -228,6 +228,22 @@ policies and Docker-at-boot keep it running across reboots, and state persists
 in named volumes. Switching to replay is a `.env` change on the VM
 (`deploy/AZURE.md` §3). The same image is also published at
 `ghcr.io/ibrahimmm76/nvda-22i-1157`.
+
+### Alternative host: Render.com (free, no card), with Grafana
+`render.yaml` is a Render Blueprint (render.com → **New → Blueprint** → this repo). It
+creates three free web services from `deploy/render/`:
+
+| Service | Image | Role |
+|---|---|---|
+| `nvda-22i-1157` | `deploy/render/app.Dockerfile` | dashboard + API + agent; dataset materialised from the DVC store at build time (md5 verified) |
+| `nvda-22i-1157-prometheus` | `deploy/render/prometheus.Dockerfile` | scrapes the app's public `/metrics` every 15 s (which also keeps the app awake); same alert rules |
+| `nvda-22i-1157-grafana` | `deploy/render/grafana.Dockerfile` | provisioned datasource + NVDA dashboard, anonymous viewer, embeddable in the app page |
+
+Limits: free services sleep after 15 min without inbound traffic (add a free uptime
+monitor for the Prometheus and Grafana URLs) and have no persistent disk. A restart
+re-bootstraps the model, and an identical payload resend returns the original receipt.
+MLflow and Alertmanager are not part of this variant: Slack delivery is evidenced from
+the compose stack in `evidence/slack/`. The Azure VM above runs the complete stack.
 
 ## 6. Limitations
 A research signal, not investment advice or execution. Daily direction is

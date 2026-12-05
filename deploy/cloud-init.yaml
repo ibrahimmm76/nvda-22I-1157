@@ -19,6 +19,7 @@ write_files:
       SLACK_WEBHOOK_URL=<slack-incoming-webhook-url>
       GRAFANA_ADMIN_PASSWORD=<strong-password>
       MLFLOW_HOST_PORT=5050
+      GRAFANA_PUBLIC_URL=http://<VM-PUBLIC-IP>:3000
 runcmd:
   - curl -fsSL https://get.docker.com | sh
   - systemctl enable --now docker

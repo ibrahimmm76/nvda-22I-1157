@@ -32,3 +32,14 @@ def test_prediction_latest_404_before_first_attempt(settings_factory):
     agent = Agent(settings_factory("offline"))
     c = TestClient(create_app(agent, start_agent=False))
     assert c.get("/prediction/latest").status_code == 404
+
+
+def test_dashboard_config_exposes_only_grafana_url(settings_factory, monkeypatch):
+    monkeypatch.setenv("GRAFANA_PUBLIC_URL", "https://grafana.example.com/")
+    agent = Agent(settings_factory("offline"))
+    c = TestClient(create_app(agent, start_agent=False))
+    cfg = c.get("/dashboard/config").json()
+    assert cfg["grafana_url"] == "https://grafana.example.com"
+    assert cfg["grafana_dashboard"].startswith("https://grafana.example.com/d/nvda-ops/")
+    monkeypatch.delenv("GRAFANA_PUBLIC_URL")
+    assert c.get("/dashboard/config").json()["grafana_dashboard"] is None

@@ -127,6 +127,13 @@
     </table>
     <div id="history" class="small muted" style="margin-top:10px"></div>
   </section>
+  <section class="card span12" id="grafana-card" style="display:none">
+    <h2>Grafana · operations dashboard <a id="grafana-link" class="small" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0">open in Grafana ↗</a></h2>
+    <iframe id="grafana-frame" title="Grafana operations dashboard" loading="lazy"
+            style="width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
+    <p class="small muted" style="margin:8px 0 0">Prometheus metrics scraped from this service: predictions by status, validation failures,
+      drift flag/statistic, submission failures, latency, retrain outcomes, rolling Brier. Read-only (anonymous viewer).</p>
+  </section>
 </main>
 <footer>
   Research signal only: not investment advice, no guarantee of returns. Raw endpoints:
@@ -214,6 +221,16 @@ async function refresh() {
   $("history").innerHTML = (d.lifecycle || []).slice(0, 5).map(h =>
     `${esc(h.ts)} · <b>${esc(h.action)}</b> ${esc(h.from || h.version || "")}${h.to ? " → " + esc(h.to) : ""} <span>(${esc(h.reason)})</span>`).join("<br>");
 }
+async function loadGrafana() {
+  try {
+    const c = await (await fetch("/dashboard/config", {cache: "no-store"})).json();
+    if (!c.grafana_dashboard) return;
+    $("grafana-frame").src = c.grafana_dashboard;
+    $("grafana-link").href = c.grafana_dashboard.replace("&kiosk", "");
+    $("grafana-card").style.display = "";
+  } catch (e) { /* Grafana optional */ }
+}
+loadGrafana();
 refresh(); setInterval(refresh, 10000);
 </script>
 </body>

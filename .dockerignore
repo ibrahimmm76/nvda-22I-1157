@@ -6,6 +6,4 @@
 state/
 mlruns/
 evidence/
-data/
-dvc_store/
 .dvc/cache

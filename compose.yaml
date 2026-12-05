@@ -16,6 +16,8 @@ x-app-env: &app-env
   STATE_PATH: /state
   MLFLOW_TRACKING_URI: http://mlflow:5000
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  # browser-facing Grafana URL embedded in the dashboard page (http://<server>:3000 on a VM)
+  GRAFANA_PUBLIC_URL: ${GRAFANA_PUBLIC_URL:-http://localhost:3000}
 
 services:
   # one-shot: materialise the DVC-tracked dataset from the packaged remote (dvc_store/)
@@ -100,6 +102,9 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # read-only viewer so the page can embed it
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
