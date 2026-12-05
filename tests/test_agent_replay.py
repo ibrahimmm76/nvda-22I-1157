@@ -197,3 +197,19 @@ def test_finished_stops_forecasting(settings_factory):
         agent.step()
     assert market.phase == "FINISHED" and agent.finished
     assert agent.status["state"] == "FINISHED"
+
+
+def test_model_trained_past_visible_data_is_realigned_during_warmup(settings_factory):
+    """Dev CSV overlapping the replay window must not leak: the agent retrains on visible data."""
+    rows = make_rows(700)
+    s = settings_factory("replay", rows_=rows)          # bootstrap sees ALL 700 rows
+    market = MockMarket(rows, 620)
+    http = TestClient(create_mock_app(market))
+    agent = Agent(s, MarketClient("http://testserver", "test-token", http=http), sleep=lambda _: None)
+    agent.ensure_model()
+    assert agent.registry.serving_entry()["trained_through"] > rows[619]["date"]
+    agent.step()                                        # WAITING warm-up
+    assert agent.registry.serving_entry()["trained_through"] <= rows[619]["date"]
+    market.advance()
+    agent.step()
+    assert market.predictions[market.event_id]["payload"]["status"] == "PREDICTED"

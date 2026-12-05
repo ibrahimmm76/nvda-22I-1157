@@ -186,15 +186,22 @@ def main():
     ap.add_argument("--roll", default="22I-1157")
     ap.add_argument("--port", type=int, default=9000)
     ap.add_argument("--auto-advance", type=float, default=0, help="seconds between events (0=manual)")
+    ap.add_argument("--faults", default="", help="e.g. '4:null_close,7:old_row_bad' (event_no:kind)")
     a = ap.parse_args()
     import uvicorn
     market = MockMarket(D.load_csv(a.csv), a.warmup, a.token, a.session, a.roll)
+    for item in filter(None, a.faults.split(",")):
+        n, kind = item.split(":")
+        market.faults[int(n)] = kind
     if a.auto_advance:
         def loop():
             import time
+            time.sleep(a.auto_advance)          # warm-up window (WAITING)
             while market.phase != "FINISHED":
-                time.sleep(a.auto_advance)
                 market.advance()
+                time.sleep(a.auto_advance * 0.75)
+                market.close()                   # event window closes, then next release
+                time.sleep(a.auto_advance * 0.25)
         threading.Thread(target=loop, daemon=True).start()
     uvicorn.run(create_mock_app(market), host="0.0.0.0", port=a.port)
 

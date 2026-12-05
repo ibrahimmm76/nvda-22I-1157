@@ -214,6 +214,7 @@ class Agent:
         if not M.valid_probability(p):
             return abstain("MODEL_UNAVAILABLE", {"reason": "non-finite probability"})
         p = round(p, 6)
+        MX.PROB_UP.set(p)
         payload = {**base, "status": "PREDICTED", "direction": "UP" if p > 0.5 else "DOWN",
                    "probability_up": p, "model_version": entry["version"],
                    "model_sha256": entry["sha256"], "trained_through": entry["trained_through"],
@@ -281,6 +282,20 @@ class Agent:
             self._save_state()
             self._event(None, "FETCH", "WARMUP", {"bars": len(r.body.get("bars") or []),
                                                   "valid": len(rep.valid)})
+            self._align_model_with_visible_data()
+
+    def _align_model_with_visible_data(self) -> None:
+        """If the serving model was fitted on data later than what the server says is visible
+        (possible when the dev CSV overlaps the replay window), it would leak future labels and
+        every forecast would be refused by the leakage guard. WAITING has no deadline, so retrain
+        synchronously on visible history only."""
+        e = self.registry.serving_entry()
+        if not e or not self.history or e["trained_through"] <= self.history[-1]["date"]:
+            return
+        req = {"reason": "model_ahead_of_visible_data", "trained_through": e["trained_through"],
+               "visible_through": self.history[-1]["date"]}
+        self._event(None, "RETRAIN_REQUESTED", "QUEUED", req, e["version"])
+        self._retrain(None, req, list(self.history))
 
     def _on_open(self, sess: dict) -> None:
         eid = sess.get("event_id")

@@ -1,0 +1,133 @@
+name: nvda-22i-1157
+
+# One compose file for both modes. Switch with DATA_MODE in .env (offline | replay).
+# Named volumes keep state across `docker compose down` (without -v).
+
+x-app-env: &app-env
+  ROLL_NO: ${ROLL_NO:?ROLL_NO must be set in .env}
+  DATA_MODE: ${DATA_MODE:-offline}
+  DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+  MARKET_API_URL: ${MARKET_API_URL:-}
+  MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+  SESSION_ID: ${SESSION_ID:-}
+  POLL_SECONDS: ${POLL_SECONDS:-5}
+  BARS_LIMIT: ${BARS_LIMIT:-750}
+  EVIDENCE_PATH: ${EVIDENCE_PATH:-/evidence}
+  STATE_PATH: /state
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # one-shot: materialise the DVC-tracked dataset from the packaged remote (dvc_store/)
+  data-init:
+    build: .
+    image: nvda-22i-1157:local
+    user: "0:0"
+    working_dir: /repo
+    volumes:
+      - ./:/repo
+    command: ["sh", "-c", "test -s data/nvda.csv && echo 'dataset present' || dvc pull data/nvda.csv.dvc"]
+    restart: "no"
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.18.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:5000/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: nvda-22i-1157:local
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data:ro
+      - app_state:/state
+      - app_evidence:/evidence
+    depends_on:
+      data-init:
+        condition: service_completed_successfully
+      mlflow:
+        condition: service_started     # tracking falls back to a local store if MLflow is down
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on: [app, alertmanager]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    # the webhook is a runtime secret: written to a tmp file at start, never stored in git
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        printf '%s' "$${SLACK_WEBHOOK_URL}" > /tmp/slack_url &&
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml
+        --storage.path=/alertmanager
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "9093:9093"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  # local development only: a mock of the instructor API (`docker compose --profile mock up`)
+  mock:
+    profiles: ["mock"]
+    image: nvda-22i-1157:local
+    command: ["python", "-m", "nvda.mock_server", "--csv", "/data/nvda.csv", "--warmup", "1200",
+              "--auto-advance", "${MOCK_ADVANCE_SECONDS:-20}", "--faults", "${MOCK_FAULTS:-4:null_close,7:old_row_bad}",
+              "--port", "9000"]
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "9000:9000"
+    depends_on:
+      data-init:
+        condition: service_completed_successfully
+
+volumes:
+  app_state:
+  app_evidence:
+  mlflow_data:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:

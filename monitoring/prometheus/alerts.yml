@@ -1,0 +1,41 @@
+groups:
+  - name: nvda
+    rules:
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        for: 0s
+        labels: {severity: warning}
+        annotations:
+          summary: "NVDA drift detected (max KS statistic {{ $value }})"
+          description: "Data or performance drift flagged by the agent; automatic retraining has been requested."
+      - alert: NvdaDataValidationFailures
+        expr: increase(nvda_data_validation_failures_total[10m]) > 0
+        for: 0s
+        labels: {severity: warning}
+        annotations:
+          summary: "Invalid market data received ({{ $value }} rows in 10m)"
+          description: "Malformed bars were rejected; see agent_events.jsonl VALIDATE records."
+      - alert: NvdaSubmissionFailures
+        expr: increase(nvda_submission_failures_total[10m]) > 0
+        for: 0s
+        labels: {severity: critical}
+        annotations:
+          summary: "Prediction submission attempts failing"
+          description: "Check predictions.jsonl for http_status/error."
+      - alert: NvdaRetrainRejectedOrFailed
+        expr: increase(nvda_model_retrains_total{outcome=~"rejected|failed"}[30m]) > 0
+        labels: {severity: info}
+        annotations:
+          summary: "A retraining candidate was {{ $labels.outcome }}; incumbent model still serving"
+      - alert: NvdaModelNotReady
+        expr: nvda_model_ready == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "No verified model loaded"
+      - alert: NvdaServiceDown
+        expr: up{job="nvda-app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA app is not reachable by Prometheus"
