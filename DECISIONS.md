@@ -74,7 +74,13 @@ baseline 0.2498, and walk-forward skill +2.5% (`evidence/model_manifest.json`).
 the last 500 labeled sessions. **Honest interpretation**: daily NVDA direction
 is close to unpredictable. The edge comes mostly from a well-calibrated base
 rate estimated over a longer window than the 60-day baseline, plus a small
-contribution from the features. Weakly regularised and non-linear models
+contribution from the features. The dashboard makes this visible: on v2 the
+walk-forward **AUC is 0.50 and balanced accuracy 50%**, so the ranking signal from
+the features is essentially nil. The **+2.5% Brier skill** comes from calibration:
+estimating P(UP) over 500 sessions instead of 60 gives a less noisy base rate.
+We keep this model deliberately. It is the honest best under the scoring rule,
+and more flexible models that showed AUC above 0.5 in-sample lost on
+out-of-sample Brier (table above). Weakly regularised and non-linear models
 overfit noise and *lose* to the baseline. We did not tune further on v2, to
 avoid overfitting the selection to the test blocks.
 
@@ -192,6 +198,18 @@ QUALITY_CHECK, PROMOTE and REJECT. Each call is written to
 - CI publishes to GHCR with the workflow's own `GITHUB_TOKEN`; no registry
   secret exists anywhere.
 
+- **Hosting**: neither the laptop nor the reviewer is co-located for the 8-day
+  window, so the stack runs on an Azure VM (Standard_B2s, 2 vCPU / 4 GiB).
+  Measured steady-state memory (`docker stats`): about 0.72 GiB in total
+  (MLflow 480 MiB, app 140 MiB, Grafana 63 MiB, Prometheus 22 MiB,
+  Alertmanager 15 MiB). The headroom covers the image build, the OS and
+  retraining spikes. A 1 GiB VM would be marginal; B1ms (2 GiB) is the
+  cheapest workable size. *Rejected*: PaaS (Render, Railway, Fly), because they run
+  single containers, put free tiers to sleep (a sleeping agent misses events),
+  and do not support compose volumes. `compose.cloud.yaml` exposes only the
+  read-only API and an anonymous Grafana viewer; unauthenticated services stay
+  on loopback.
+
 ## D10. Risks and mitigations
 | Risk | Mitigation |
 |---|---|
@@ -201,7 +219,7 @@ QUALITY_CHECK, PROMOTE and REJECT. Each call is written to
 | Malformed or duplicate bars | Validation + abstention policy (D2); raw snapshots archived |
 | Duplicate or conflicting submission after a crash | Persist-before-send + exact-payload retry + receipt rebuild (tested) |
 | MLflow or Prometheus outage | Training falls back to local tracking; the app does not depend on monitoring |
-| Laptop asleep during the replay | Documented in README: keep the machine awake, or run the GHCR image on a VM |
+| Laptop unavailable during the replay/review window | Always-on Azure VM via cloud-init (deploy/AZURE.md) |
 
 ## D11. Debugging log (issues found and fixed)
 1. **DVC remote path**: `dvc remote add -d packaged ../dvc_store` was stored

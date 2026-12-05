@@ -1,17 +1,21 @@
 """Student-facing REST API (host port 8000). The agent starts automatically with the process."""
 from __future__ import annotations
 
+import json
 import logging
 import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
-from fastapi.responses import JSONResponse
+from pathlib import Path
+
+from fastapi.responses import HTMLResponse, JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from . import metrics as MX
 from .agent import Agent
 from .config import ConfigError, load_settings
+from .evidence import _clean
 
 log = logging.getLogger("nvda")
 
@@ -54,6 +58,19 @@ def create_app(agent: Agent | None = None, start_agent: bool = True) -> FastAPI:
             return load_settings().roll_no
         except ConfigError:
             return None
+
+    page = Path(__file__).with_name("static") / "index.html"
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index():
+        return HTMLResponse(page.read_text(encoding="utf-8"))
+
+    @app.get("/dashboard/data")
+    def dashboard_data():
+        a = holder["agent"]
+        if not a:
+            return JSONResponse({"error": holder["error"] or "starting"}, status_code=503)
+        return JSONResponse(_clean(json.loads(json.dumps(a.dashboard(), default=str))))
 
     @app.get("/health")
     def health():

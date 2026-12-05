@@ -78,6 +78,7 @@ class Agent:
         self._retrain_thread: threading.Thread | None = None
         self._stop = threading.Event()
         self.finished = False
+        self.last_drift: dict | None = None      # latest drift check, shown on the dashboard
 
     # ------------------------------------------------------------------ state
     def _load_state(self) -> dict:
@@ -157,6 +158,7 @@ class Agent:
         loaded = self.ensure_model()
         df = D.to_frame(self.history)
         dd = data_drift(df)
+        self.last_drift = {"data": dd, "performance": None, "detected": dd["detected"]}
         MX.DRIFT.set(int(dd["detected"]))
         MX.DRIFT_STAT.set(dd.get("statistic", 0.0))
         self.status["drift_detected"] = dd["detected"]
@@ -468,6 +470,7 @@ class Agent:
         dd = data_drift(df)
         pf = performance_drift(self.st.get("matured", []))
         detected = bool(dd["detected"] or pf["detected"])
+        self.last_drift = {"data": dd, "performance": pf, "detected": detected, "event_id": eid}
         MX.DRIFT.set(int(detected))
         MX.DRIFT_STAT.set(dd.get("statistic", 0.0))
         self.status["drift_detected"] = detected
@@ -558,3 +561,43 @@ class Agent:
                 break   # transient: try again on the next loop
         MX.EVIDENCE_PENDING.set(max(0, len(pending) - sent))
         return sent
+
+    # ------------------------------------------------------------- dashboard
+    def dashboard(self, n_recent: int = 15) -> dict:
+        """Read-only summary for the web page. Contains no secrets (no token, no webhook)."""
+        reg = self.registry.snapshot()
+        serving = reg["models"].get(reg["serving"]) if reg["serving"] else None
+        model = None
+        if serving:
+            gate = (serving.get("metrics") or {}).get("gate") or {}
+            cv = (serving.get("metrics") or {}).get("cv") or {}
+            model = {"version": serving["version"], "sha256": serving["sha256"],
+                     "family": serving["family"], "params": serving["params"],
+                     "trained_through": serving["trained_through"], "n_train": serving["n_train"],
+                     "mlflow_run_id": serving["mlflow_run_id"],
+                     "holdout": gate.get("candidate"), "baseline": gate.get("baseline"),
+                     "walk_forward": cv}
+        recent = []
+        for r in read_jsonl(self.ev.predictions)[-200:]:
+            if r.get("attempt_no") in (1, -1) or r.get("http_status") in (200, 201):
+                p = r.get("payload") or {}
+                recent.append({"event_id": r.get("event_id"), "as_of": p.get("as_of"),
+                               "target_date": p.get("target_date"), "status": p.get("status"),
+                               "direction": p.get("direction"), "probability_up": p.get("probability_up"),
+                               "reason_code": p.get("reason_code"), "model_version": p.get("model_version"),
+                               "http_status": r.get("http_status")})
+        dedup = {}
+        for x in recent:
+            dedup[x["event_id"]] = x
+        matured = self.st.get("matured", [])
+        perf = performance_drift(matured) if matured else None
+        history = [h for h in reg["history"]][-10:]
+        return {"roll_no": self.s.roll_no, "mode": self.s.data_mode, "status": dict(self.status),
+                "latest": self.latest_payload, "model": model, "drift": self.last_drift,
+                "recent": list(dedup.values())[-n_recent:][::-1],
+                "matured": {"n": len(matured), "performance": perf,
+                            "last": matured[-n_recent:][::-1]},
+                "lifecycle": history[::-1],
+                "models": [{"version": v, "status": e["status"], "trained_through": e["trained_through"],
+                            "holdout_brier": ((e.get("metrics") or {}).get("gate") or {}).get("candidate", {}).get("brier")}
+                           for v, e in reg["models"].items()][::-1]}

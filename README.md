@@ -32,7 +32,8 @@ curl localhost:8000/ready         # {"ready":true,"model_version":"nvda-v1"} aft
 
 | Service | URL |
 |---|---|
-| Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`) |
+| **Web dashboard** | http://localhost:8000/ : latest forecast, model quality vs. baseline, drift statistics, recent decisions, model lifecycle (refreshes every 10 s) |
+| Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`, `/dashboard/data`) |
 | MLflow | http://localhost:5050 (experiment `nvda-direction`; host port set by `MLFLOW_HOST_PORT`, because macOS uses 5000 for AirPlay) |
 | Prometheus | http://localhost:9090 (alert rules under *Alerts*) |
 | Grafana | http://localhost:3000 (admin / `GRAFANA_ADMIN_PASSWORD`, dashboard *NVDA → Operations*) |
@@ -206,17 +207,26 @@ tests and the image build on every push. On `main` it publishes
 
 ---
 
-## 5. Operating during the replay (availability)
+## 5. Hosting and availability (8+ days, reachable remotely)
 
-The service makes **outbound** HTTPS calls only. No public inbound port is
-needed, but the stack must be **running** for the whole replay window and
-evidence cutoff.
-- On a laptop: keep it plugged in and awake (macOS: `caffeinate -dims` in a
-  terminal), with Docker Desktop running. `restart: unless-stopped` brings
-  containers back after a Docker restart, and state persists in volumes.
-- For a multi-day window, run the same `compose.yaml` on any always-on Docker
-  host (a small cloud VM). Copy the repo and `.env`, then
-  `docker compose up -d`.
+The stack runs on an always-on **Azure VM** (Ubuntu 24.04, Standard_B2s). It is
+created from [`deploy/cloud-init.yaml`](deploy/cloud-init.yaml), which installs
+Docker, clones this repo and starts
+`docker compose -f compose.yaml -f compose.cloud.yaml up --build -d`. The full
+guide is in [deploy/AZURE.md](deploy/AZURE.md).
+
+| Public endpoint | |
+|---|---|
+| `http://<VM-IP>:8000/health` · `/ready` · `/prediction/latest` · `/metrics` · `/agent/status` | Student API |
+| `http://<VM-IP>:3000` | Grafana dashboard (anonymous read-only) |
+
+`compose.cloud.yaml` keeps MLflow, Prometheus and Alertmanager on the VM's
+loopback, because they have no authentication; they are reached through an SSH
+tunnel. The agent only makes **outbound** calls to the instructor API. Restart
+policies and Docker-at-boot keep it running across reboots, and state persists
+in named volumes. Switching to replay is a `.env` change on the VM
+(`deploy/AZURE.md` §3). The same image is also published at
+`ghcr.io/ibrahimmm76/nvda-22i-1157`.
 
 ## 6. Limitations
 A research signal, not investment advice or execution. Daily direction is
