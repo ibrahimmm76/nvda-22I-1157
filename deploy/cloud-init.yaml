@@ -1,0 +1,28 @@
+#cloud-config
+# Paste into Azure "Custom data" when creating the VM (Ubuntu 24.04).
+# Fill the values marked <...>. Custom data is private to the VM; it is NOT committed anywhere.
+package_update: true
+packages: [git, make, ca-certificates, curl]
+write_files:
+  - path: /opt/nvda.env
+    permissions: "0600"
+    content: |
+      ROLL_NO=22I-1157
+      DATA_MODE=offline
+      DATASET_PATH=/data/nvda.csv
+      MARKET_API_URL=
+      MARKET_API_TOKEN=
+      SESSION_ID=
+      POLL_SECONDS=5
+      BARS_LIMIT=750
+      EVIDENCE_PATH=/evidence
+      SLACK_WEBHOOK_URL=<slack-incoming-webhook-url>
+      GRAFANA_ADMIN_PASSWORD=<strong-password>
+      MLFLOW_HOST_PORT=5050
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  - git clone https://github.com/ibrahimmm76/nvda-22I-1157.git /opt/nvda-22I-1157
+  - cp /opt/nvda.env /opt/nvda-22I-1157/.env
+  - cd /opt/nvda-22I-1157 && docker compose -f compose.yaml -f compose.cloud.yaml up --build -d
+  - usermod -aG docker azureuser || true

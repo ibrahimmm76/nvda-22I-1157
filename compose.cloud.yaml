@@ -1,0 +1,21 @@
+# Public-server override:  docker compose -f compose.yaml -f compose.cloud.yaml up -d
+# Exposes only the read-only surfaces (student API :8000, Grafana :3000 as anonymous Viewer).
+# MLflow, Prometheus and Alertmanager have no authentication, so they listen on the
+# server's loopback only (reach them through an SSH tunnel, see deploy/AZURE.md).
+services:
+  mlflow:
+    ports: !override
+      - "127.0.0.1:${MLFLOW_HOST_PORT:-5050}:5000"
+  prometheus:
+    ports: !override
+      - "127.0.0.1:9090:9090"
+  alertmanager:
+    ports: !override
+      - "127.0.0.1:9093:9093"
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set a strong GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/nvda.json
