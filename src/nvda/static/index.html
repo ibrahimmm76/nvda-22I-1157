@@ -3,235 +3,335 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NVDA Market Intelligence · 22I-1157</title>
+<title>NVDA·IQ — Market Intelligence · 22I-1157</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e4e7ec;
-          --up:#0f8a5f; --down:#c2410c; --warn:#b7791f; --accent:#3b5bdb; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-         background:var(--bg); color:var(--ink); }
-  header { padding:18px 28px; background:var(--card); border-bottom:1px solid var(--line);
-           display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-  header h1 { margin:0; font-size:18px; }
-  header .sub { color:var(--muted); font-size:13px; }
-  main { max-width:1180px; margin:22px auto; padding:0 20px; display:grid; gap:16px;
-         grid-template-columns:repeat(12,1fr); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
-  .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  .span4 { grid-column:span 4; } .span5 { grid-column:span 5; } .span7 { grid-column:span 7; }
-  .span6 { grid-column:span 6; } .span12 { grid-column:span 12; } .span8 { grid-column:span 8; }
-  @media (max-width:900px){ .span4,.span5,.span6,.span7,.span8 { grid-column:span 12; } }
-  .big { font-size:40px; font-weight:700; letter-spacing:-.02em; }
-  .dir-UP { color:var(--up); } .dir-DOWN { color:var(--down); } .dir-ABST { color:var(--warn); }
-  .bar { height:10px; border-radius:6px; background:linear-gradient(90deg,var(--down),#e5e7eb 50%,var(--up));
-         position:relative; margin:14px 0 4px; }
-  .bar i { position:absolute; top:-4px; width:3px; height:18px; background:var(--ink); border-radius:2px; }
-  .scale { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; }
-  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:0; }
-  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; word-break:break-all; }
-  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:13px; }
-  th { color:var(--muted); font-weight:600; }
-  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
-  .ok { background:#e6f6ef; color:var(--up); } .bad { background:#fdecea; color:#b42318; }
-  .neutral { background:#eef1f6; color:var(--muted); } .warnp { background:#fdf3e1; color:var(--warn); }
-  .metric { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0;
-            border-bottom:1px dashed var(--line); }
-  .metric b { font-size:18px; }
-  .muted { color:var(--muted); } .small { font-size:12px; }
-  a { color:var(--accent); }
-  footer { max-width:1180px; margin:0 auto 30px; padding:0 20px; color:var(--muted); font-size:12px; }
+  :root{
+    --bg:#070b12; --bg2:#0b111c; --panel:#0f1624; --panel2:#131c2e; --line:#1e293d; --line2:#27354f;
+    --ink:#e6ebf5; --muted:#8a96ad; --dim:#5d6a83;
+    --up:#16c784; --down:#ea3943; --warn:#f0b90b; --accent:#5b8cff; --accent2:#7c5cff;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#15204099,transparent),var(--bg);
+       color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:22px;padding:12px 28px;
+      background:#070b12cc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;letter-spacing:.02em;font-size:17px;display:flex;align-items:center;gap:8px}
+  .logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--up),var(--accent));display:inline-block}
+  .logo span{color:var(--muted);font-weight:600}
+  nav .links{display:flex;gap:16px;margin-left:12px} nav .links a{color:var(--muted);font-size:13px}
+  nav .links a:hover{color:var(--ink);text-decoration:none}
+  nav .right{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;
+        border:1px solid var(--line2);background:var(--panel)}
+  .pill.ok{color:var(--up);border-color:#16c78444;background:#16c78414}
+  .pill.bad{color:var(--down);border-color:#ea394344;background:#ea394314}
+  .pill.warn{color:var(--warn);border-color:#f0b90b44;background:#f0b90b14}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  /* ticker */
+  .ticker{display:flex;gap:28px;overflow-x:auto;padding:9px 28px;background:var(--bg2);border-bottom:1px solid var(--line);
+          white-space:nowrap;font-size:12.5px;color:var(--muted)}
+  .ticker b{color:var(--ink);font-weight:600;margin-left:6px}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 24px 10px}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:stretch;margin-bottom:22px}
+  .hero h1{font-size:38px;line-height:1.12;margin:6px 0 12px;letter-spacing:-.02em}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--up),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:15px;max-width:560px;margin:0 0 18px}
+  .eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;
+       border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--up),#0ea56c);border-color:transparent;color:#04130c}
+  .btn:hover{filter:brightness(1.1);text-decoration:none}
+  .stats{display:flex;gap:26px;margin-top:22px}
+  .stats div{border-left:2px solid var(--line2);padding-left:12px}
+  .stats small{color:var(--muted);display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+  .stats b{font-size:20px}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative}
+  .card h2{margin:0 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+  @media (max-width:960px){.hero{grid-template-columns:1fr}.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12} nav .links{display:none}}
+  .big{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .UP{color:var(--up)} .DOWN{color:var(--down)} .ABST{color:var(--warn)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0} .row span{color:var(--muted)} .row b{font-size:16px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+  dt{color:var(--muted)} dd{margin:0;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--dim);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+  td{padding:8px;border-bottom:1px solid var(--line)} tr:hover td{background:#ffffff05}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  /* chart */
+  .chart{width:100%;height:300px;display:block}
+  .tooltip{position:absolute;pointer-events:none;background:#0b111cee;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;display:none}
+  /* gauge */
+  .gauge{display:block;margin:4px auto 0;width:100%;max-width:300px}
+  /* score */
+  .score{display:grid;grid-template-columns:1fr auto;gap:10px}
+  input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line2);background:#070b12;color:var(--ink);font:13px var(--mono)}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5b8cff22}
+  .hint{color:var(--dim);font-size:12px;margin-top:8px}
+  .err{color:var(--down);margin-top:10px}
+  .result{display:none;margin-top:16px;grid-template-columns:260px 1fr;gap:18px}
+  @media (max-width:760px){.result{grid-template-columns:1fr}}
+  iframe{width:100%;height:780px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  footer{max-width:1240px;margin:10px auto 40px;padding:0 24px;color:var(--dim);font-size:12px}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #04130c55;border-top-color:#04130c;border-radius:50%;animation:s 0.8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>NVDA Market Intelligence</h1>
-    <div class="sub">Next-session direction forecast · roll <span id="roll">—</span> · mode <span id="mode">—</span></div>
+<nav>
+  <div class="logo"><i></i>NVDA·IQ <span>Market Intelligence</span></div>
+  <div class="links">
+    <a href="#forecast">Forecast</a><a href="#chart">Chart</a><a href="#model">Model</a>
+    <a href="#drift">Drift</a><a href="#decisions">Decisions</a><a href="#score">Score data</a><a href="#grafana">Grafana</a>
   </div>
-  <div class="sub">Agent: <span id="state" class="pill neutral">—</span> &nbsp; Updated <span id="updated">—</span></div>
-</header>
+  <div class="right"><span id="mode" class="pill">—</span><span id="state" class="pill"><span class="dot"></span>—</span></div>
+</nav>
+<div class="ticker" id="ticker">
+  <span>NVDA<b id="t-close" class="num">—</b> <b id="t-chg" class="num">—</b></span>
+  <span>Next session<b id="t-dir">—</b></span>
+  <span>P(up)<b id="t-p" class="num">—</b></span>
+  <span>Model<b id="t-model">—</b></span>
+  <span>Brier skill vs baseline<b id="t-skill" class="num">—</b></span>
+  <span>Drift<b id="t-drift">—</b></span>
+  <span>Accepted submissions<b id="t-acc" class="num">—</b></span>
+  <span>Updated<b id="t-upd" class="num">—</b></span>
+</div>
 
-<main>
-  <section class="card span4">
-    <h2>Latest forecast</h2>
-    <div id="dir" class="big">—</div>
-    <div class="muted" id="probtxt">probability_up —</div>
-    <div class="bar"><i id="marker" style="left:50%"></i></div>
-    <div class="scale"><span>0 · DOWN</span><span>0.5</span><span>UP · 1</span></div>
-    <dl style="margin-top:14px">
-      <dt>As of</dt><dd id="asof">—</dd>
-      <dt>Target session</dt><dd id="target">—</dd>
-      <dt>Event</dt><dd id="event">—</dd>
-      <dt>Reason</dt><dd id="reason">—</dd>
-      <dt>Receipt</dt><dd id="receipt">—</dd>
-    </dl>
-  </section>
-
-  <section class="card span4">
-    <h2>Serving model · quality</h2>
-    <div class="metric"><span>Holdout Brier (lower is better)</span><b id="hb">—</b></div>
-    <div class="metric"><span>Baseline Brier (60-label UP rate)</span><b id="bb">—</b></div>
-    <div class="metric"><span>Walk-forward Brier skill</span><b id="skill">—</b></div>
-    <div class="metric"><span>Walk-forward accuracy / balanced</span><b id="acc">—</b></div>
-    <div class="metric"><span>Walk-forward AUC</span><b id="auc">—</b></div>
-    <p class="small muted" style="margin:10px 0 0">Brier skill = 1 − model Brier / baseline Brier on past-only (expanding-window) folds.
-      Daily direction is close to a coin flip; the model is strongly regularised toward a calibrated base rate.</p>
-  </section>
-
-  <section class="card span4">
-    <h2>Model identity</h2>
-    <dl>
-      <dt>Version</dt><dd id="mver">—</dd>
-      <dt>Family</dt><dd id="mfam">—</dd>
-      <dt>Trained through</dt><dd id="mthru">—</dd>
-      <dt>Training rows</dt><dd id="mrows">—</dd>
-      <dt>MLflow run</dt><dd id="mrun" class="small">—</dd>
-      <dt>Artifact SHA-256</dt><dd id="msha" class="small">—</dd>
-    </dl>
-  </section>
-
-  <section class="card span7">
-    <h2>Drift monitor <span id="driftpill" class="pill neutral">—</span></h2>
-    <table>
-      <thead><tr><th>Signal</th><th>KS statistic</th><th>p-value</th><th>Status</th></tr></thead>
-      <tbody id="drifttb"><tr><td colspan="4" class="muted">waiting for first check…</td></tr></tbody>
-    </table>
-    <p class="small muted" id="driftnote" style="margin:8px 0 0">Recent 20 valid sessions vs. the 250 before them.
-      Drift = KS ≥ 0.35 and p &lt; 0.01, or rolling Brier worse than baseline by &gt; 0.05 on matured forecasts.
-      A new alert triggers automatic retraining behind a quality gate.</p>
-  </section>
-
-  <section class="card span5">
-    <h2>Live performance (matured labels)</h2>
-    <div class="metric"><span>Matured forecasts</span><b id="mn">0</b></div>
-    <div class="metric"><span>Rolling model Brier</span><b id="rmb">—</b></div>
-    <div class="metric"><span>Rolling baseline Brier</span><b id="rbb">—</b></div>
-    <div class="metric"><span>Rolling accuracy</span><b id="racc">—</b></div>
-    <p class="small muted" style="margin:10px 0 0">A forecast matures when the next session's close is released; statistics only use matured labels.</p>
+<div class="wrap">
+  <section class="hero" id="forecast">
+    <div class="card" style="padding:28px 30px">
+      <div class="eyebrow">Self-operating ML service · roll <span id="roll">—</span></div>
+      <h1>Next-session direction for <em>NVIDIA</em>, auditable end to end.</h1>
+      <p>Every trading day the agent fetches the latest session, validates it, checks for drift, forecasts
+         <span class="num">P(close<sub>t+1</sub> &gt; close<sub>t</sub>)</span> and submits it. When drift appears
+         it retrains, and a new model is promoted only if it passes a quality gate.</p>
+      <a class="btn primary" href="#score">Score your own dataset →</a>
+      <a class="btn" href="#grafana" style="margin-left:8px">Live Grafana</a>
+      <div class="stats">
+        <div><small>Holdout Brier</small><b class="num" id="h-hb">—</b></div>
+        <div><small>Baseline Brier</small><b class="num" id="h-bb">—</b></div>
+        <div><small>Walk-fwd skill</small><b class="num" id="h-skill">—</b></div>
+        <div><small>Matured forecasts</small><b class="num" id="h-mat">—</b></div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <h2 style="justify-content:center">Latest forecast</h2>
+      <svg class="gauge" viewBox="0 0 220 130" id="gauge">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ea3943"/><stop offset=".5" stop-color="#3a4560"/><stop offset="1" stop-color="#16c784"/></linearGradient></defs>
+        <path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"/>
+        <line id="needle" x1="110" y1="115" x2="110" y2="35" stroke="#e6ebf5" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="110" cy="115" r="7" fill="#e6ebf5"/>
+        <text x="20" y="128" fill="#8a96ad" font-size="10" text-anchor="middle">0</text>
+        <text x="200" y="128" fill="#8a96ad" font-size="10" text-anchor="middle">1</text>
+      </svg>
+      <div class="big" id="dir">—</div>
+      <div class="muted num" id="ptxt" style="margin:6px 0 14px">P(up) —</div>
+      <dl style="text-align:left">
+        <dt>As of</dt><dd class="num" id="asof">—</dd>
+        <dt>Target session</dt><dd class="num" id="target">—</dd>
+        <dt>Event</dt><dd class="num" id="event">—</dd>
+        <dt>Reason</dt><dd id="reason">—</dd>
+        <dt>Receipt</dt><dd class="num small" id="receipt">—</dd>
+      </dl>
+    </div>
   </section>
 
-  <section class="card span8">
-    <h2>Recent decisions</h2>
-    <table>
-      <thead><tr><th>Event</th><th>As of → target</th><th>Decision</th><th>P(up)</th><th>Model</th><th>Submit</th></tr></thead>
-      <tbody id="recent"><tr><td colspan="6" class="muted">no events yet (offline mode shows a local forecast only)</td></tr></tbody>
-    </table>
-  </section>
+  <div class="grid">
+    <section class="card s12" id="chart">
+      <h2>NVDA close · last <span id="nbars">—</span> sessions <span class="muted" style="text-transform:none;letter-spacing:0">(validated history the agent sees)</span></h2>
+      <svg class="chart" id="pchart" preserveAspectRatio="none"></svg>
+      <div class="tooltip" id="tip"></div>
+    </section>
 
-  <section class="card span4">
-    <h2>Model lifecycle</h2>
-    <table>
-      <thead><tr><th>Version</th><th>Status</th><th>Holdout Brier</th></tr></thead>
-      <tbody id="models"></tbody>
-    </table>
-    <div id="history" class="small muted" style="margin-top:10px"></div>
-  </section>
-  <section class="card span12" id="grafana-card" style="display:none">
-    <h2>Grafana · operations dashboard <a id="grafana-link" class="small" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0">open in Grafana ↗</a></h2>
-    <iframe id="grafana-frame" title="Grafana operations dashboard" loading="lazy"
-            style="width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
-    <p class="small muted" style="margin:8px 0 0">Prometheus metrics scraped from this service: predictions by status, validation failures,
-      drift flag/statistic, submission failures, latency, retrain outcomes, rolling Brier. Read-only (anonymous viewer).</p>
-  </section>
-</main>
+    <section class="card s4" id="model">
+      <h2>Model quality</h2>
+      <div class="row"><span>Holdout Brier ↓</span><b class="num" id="hb">—</b></div>
+      <div class="row"><span>Baseline Brier (60-label UP rate)</span><b class="num" id="bb">—</b></div>
+      <div class="row"><span>Walk-forward Brier skill</span><b class="num" id="skill">—</b></div>
+      <div class="row"><span>Accuracy / balanced</span><b class="num" id="acc">—</b></div>
+      <div class="row"><span>AUC</span><b class="num" id="auc">—</b></div>
+      <p class="small muted" style="margin:10px 0 0">Past-only (expanding-window) evaluation. Daily direction is close to a coin flip;
+        the model is strongly regularised toward a calibrated base rate (AUC ≈ 0.5 is reported, not hidden).</p>
+    </section>
+    <section class="card s4">
+      <h2>Serving model</h2>
+      <dl>
+        <dt>Version</dt><dd id="mver">—</dd><dt>Family</dt><dd class="num" id="mfam">—</dd>
+        <dt>Trained through</dt><dd class="num" id="mthru">—</dd><dt>Training rows</dt><dd class="num" id="mrows">—</dd>
+        <dt>MLflow run</dt><dd class="num small" id="mrun">—</dd><dt>SHA-256</dt><dd class="num small" id="msha">—</dd>
+      </dl>
+    </section>
+    <section class="card s4">
+      <h2>Model lifecycle</h2>
+      <table><thead><tr><th>Version</th><th>Status</th><th>Holdout Brier</th></tr></thead><tbody id="models"></tbody></table>
+      <div id="history" class="small muted" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card s7" id="drift">
+      <h2>Drift monitor <span id="driftpill" class="pill">—</span></h2>
+      <table><thead><tr><th>Signal</th><th>KS statistic</th><th>p-value</th><th>Status</th></tr></thead>
+        <tbody id="drifttb"><tr><td colspan="4" class="muted">waiting for first check…</td></tr></tbody></table>
+      <p class="small muted" style="margin:10px 0 0">Recent 20 valid sessions vs. the 250 before them. Drift = KS ≥ 0.35 and p &lt; 0.01,
+        or a rolling Brier worse than the baseline's by more than 0.05. A new alert triggers gated retraining automatically.</p>
+    </section>
+    <section class="card s5">
+      <h2>Live performance · matured labels</h2>
+      <div class="row"><span>Matured forecasts</span><b class="num" id="mn">0</b></div>
+      <div class="row"><span>Rolling model Brier</span><b class="num" id="rmb">—</b></div>
+      <div class="row"><span>Rolling baseline Brier</span><b class="num" id="rbb">—</b></div>
+      <div class="row"><span>Rolling accuracy</span><b class="num" id="racc">—</b></div>
+    </section>
+
+    <section class="card s12" id="decisions">
+      <h2>Recent decisions</h2>
+      <table><thead><tr><th>Event</th><th>As of → target</th><th>Decision</th><th>P(up)</th><th>Model</th><th>Submission</th></tr></thead>
+        <tbody id="recent"><tr><td colspan="6" class="muted">no replay events yet (offline mode shows a local forecast only)</td></tr></tbody></table>
+    </section>
+
+    <section class="card s12" id="score">
+      <h2>Score any dataset <span class="pill">sandboxed: does not affect the live agent</span></h2>
+      <div class="score">
+        <input id="surl" placeholder="https://… CSV (date,open,high,low,close,volume) or JSON bars / instructor /v1/bars URL">
+        <button class="btn primary" id="sbtn">Run forecast</button>
+      </div>
+      <input id="stok" type="password" placeholder="Optional bearer token (used once for this request, never stored)" style="margin-top:8px">
+      <div class="hint">The service fetches the URL (public addresses only, ≤ 2 MB), validates every row with the data contract,
+        runs the drift test and predicts the next session with the serving model. Nothing is submitted.</div>
+      <div class="err" id="serr"></div>
+      <div class="result" id="sres">
+        <div class="card" style="text-align:center">
+          <div class="muted small">Forecast for the session after <b class="num" id="r-asof">—</b></div>
+          <div class="big" id="r-dir" style="margin:10px 0 4px">—</div>
+          <div class="num muted" id="r-p">—</div>
+          <div style="margin-top:12px;text-align:left">
+            <div class="row"><span>Rows received</span><b class="num" id="r-rows">—</b></div>
+            <div class="row"><span>Valid / rejected</span><b class="num" id="r-val">—</b></div>
+            <div class="row"><span>Drift</span><b id="r-drift">—</b></div>
+            <div class="row"><span>Model</span><b id="r-model">—</b></div>
+          </div>
+          <div class="small" id="r-warn" style="color:var(--warn);margin-top:8px"></div>
+        </div>
+        <div><svg class="chart" id="rchart" preserveAspectRatio="none"></svg>
+          <div class="small muted" id="r-reasons" style="margin-top:6px"></div></div>
+      </div>
+    </section>
+
+    <section class="card s12" id="grafana" style="display:none">
+      <h2>Grafana · operations <a id="glink" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0">open full screen ↗</a></h2>
+      <iframe id="gframe" title="Grafana operations dashboard" loading="lazy"></iframe>
+    </section>
+  </div>
+</div>
 <footer>
-  Research signal only: not investment advice, no guarantee of returns. Raw endpoints:
-  <a href="/agent/status">/agent/status</a> · <a href="/prediction/latest">/prediction/latest</a> ·
-  <a href="/metrics">/metrics</a> · <a href="/ready">/ready</a> · <a href="/dashboard/data">/dashboard/data</a>
+  Research signal only: not investment advice, not an execution system, no guarantee of returns.
+  Endpoints: <a href="/agent/status">/agent/status</a> · <a href="/prediction/latest">/prediction/latest</a> ·
+  <a href="/metrics">/metrics</a> · <a href="/ready">/ready</a> · <a href="/health">/health</a> · <a href="/dashboard/data">/dashboard/data</a>
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
-const f = (x, d = 4) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : Number(x).toFixed(d);
-const pct = x => (x === null || x === undefined) ? "—" : (100 * x).toFixed(1) + "%";
-const esc = s => String(s ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const f=(x,d=4)=>(x===null||x===undefined||Number.isNaN(x))?"—":Number(x).toFixed(d);
+const pct=x=>(x===null||x===undefined)?"—":(100*x).toFixed(1)+"%";
+const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pill=(t,k)=>`<span class="pill ${k}">${esc(t)}</span>`;
 
-function pill(text, kind) { return `<span class="pill ${kind}">${esc(text)}</span>`; }
-
-async function refresh() {
-  let d;
-  try {
-    const r = await fetch("/dashboard/data", {cache: "no-store"});
-    d = await r.json();
-    if (!r.ok) { $("state").textContent = d.error || "starting"; return; }
-  } catch (e) { $("state").textContent = "unreachable"; return; }
-
-  $("roll").textContent = d.roll_no; $("mode").textContent = d.mode;
-  const st = d.status || {};
-  $("state").textContent = st.state || "—";
-  $("state").className = "pill " + (/ERROR|FAILED|MISMATCH/.test(st.state || "") ? "bad" : "ok");
-  $("updated").textContent = new Date().toLocaleTimeString();
-
-  const p = d.latest;
-  if (p) {
-    const abst = p.status === "ABSTAINED";
-    $("dir").textContent = abst ? "ABSTAINED" : p.direction;
-    $("dir").className = "big " + (abst ? "dir-ABST" : "dir-" + p.direction);
-    $("probtxt").textContent = abst ? "no probability (unsafe input)" : `probability_up ${f(p.probability_up, 3)}`;
-    $("marker").style.left = abst ? "50%" : (100 * p.probability_up) + "%";
-    $("asof").textContent = p.as_of || "—"; $("target").textContent = p.target_date || "— (offline)";
-    $("event").textContent = p.event_id || "—"; $("reason").textContent = p.reason_code || "—";
-    $("receipt").textContent = st.last_receipt_id || (d.mode === "offline" ? "not submitted (offline)" : "—");
-  }
-
-  const m = d.model;
-  if (m) {
-    const h = m.holdout || {}, b = m.baseline || {}, w = m.walk_forward || {};
-    $("hb").textContent = f(h.brier); $("bb").textContent = f(b.brier);
-    $("skill").textContent = w.brier_skill === undefined ? "—" : (w.brier_skill >= 0 ? "+" : "") + pct(w.brier_skill);
-    $("skill").style.color = (w.brier_skill || 0) >= 0 ? "var(--up)" : "var(--down)";
-    $("acc").textContent = `${pct(w.accuracy)} / ${pct(w.balanced_accuracy)}`;
-    $("auc").textContent = f(w.auc, 3);
-    $("mver").textContent = m.version; $("mfam").textContent = `${m.family} ${JSON.stringify(m.params)}`;
-    $("mthru").textContent = m.trained_through; $("mrows").textContent = m.n_train;
-    $("mrun").textContent = m.mlflow_run_id || "—"; $("msha").textContent = m.sha256;
-  }
-
-  const dr = d.drift;
-  if (dr && dr.data) {
-    $("driftpill").outerHTML = `<span id="driftpill" class="pill ${dr.detected ? "warnp" : "ok"}">${dr.detected ? "DRIFT" : "STABLE"}</span>`;
-    const rows = Object.entries(dr.data.features || {}).map(([k, v]) =>
-      `<tr><td>${esc(k)}</td><td>${f(v.statistic, 3)}</td><td>${v.p_value < 1e-4 ? v.p_value.toExponential(1) : f(v.p_value, 4)}</td>
-       <td>${v.drift ? pill("drift", "warnp") : pill("ok", "ok")}</td></tr>`);
-    const pf = dr.performance;
-    if (pf) rows.push(`<tr><td>rolling Brier vs baseline</td><td colspan="2">${pf.model_brier === undefined ?
-      `need ${pf.min_required} matured (have ${pf.n})` : `${f(pf.model_brier)} vs ${f(pf.baseline_brier)}`}</td>
-      <td>${pf.detected ? pill("drift", "warnp") : pill("ok", "ok")}</td></tr>`);
-    $("drifttb").innerHTML = rows.join("") || `<tr><td colspan="4" class="muted">insufficient history</td></tr>`;
-  }
-
-  const mp = (d.matured || {}).performance || {};
-  $("mn").textContent = (d.matured || {}).n || 0;
-  $("rmb").textContent = f(mp.model_brier); $("rbb").textContent = f(mp.baseline_brier); $("racc").textContent = pct(mp.accuracy);
-
-  if (d.recent && d.recent.length) {
-    $("recent").innerHTML = d.recent.map(r => {
-      const dec = r.status === "PREDICTED" ? `<span class="dir-${r.direction}"><b>${r.direction}</b></span>` : pill(r.reason_code, "warnp");
-      const sub = [200, 201].includes(r.http_status) ? pill(r.http_status, "ok") : pill(r.http_status ?? "err", "bad");
-      return `<tr><td>${esc(r.event_id)}</td><td>${esc(r.as_of)} → ${esc(r.target_date)}</td><td>${dec}</td>
-              <td>${f(r.probability_up, 3)}</td><td>${esc(r.model_version)}</td><td>${sub}</td></tr>`;
-    }).join("");
-  }
-
-  $("models").innerHTML = (d.models || []).map(x => {
-    const k = x.status === "serving" ? "ok" : x.status === "rejected" || x.status === "failed_load" ? "bad" : "neutral";
-    return `<tr><td>${esc(x.version)}</td><td>${pill(x.status, k)}</td><td>${f(x.holdout_brier)}</td></tr>`;
-  }).join("");
-  $("history").innerHTML = (d.lifecycle || []).slice(0, 5).map(h =>
-    `${esc(h.ts)} · <b>${esc(h.action)}</b> ${esc(h.from || h.version || "")}${h.to ? " → " + esc(h.to) : ""} <span>(${esc(h.reason)})</span>`).join("<br>");
+function drawChart(svg, prices, forecast){
+  const W=svg.clientWidth||1000, H=svg.clientHeight||300, P={l:56,r:46,t:14,b:26};
+  if(!prices||prices.length<2){svg.innerHTML=`<text x="20" y="40" fill="#8a96ad">no price history yet</text>`;return;}
+  const ys=prices.map(p=>p.close), lo=Math.min(...ys), hi=Math.max(...ys), pad=(hi-lo)*0.08||1;
+  const X=i=>P.l+(W-P.l-P.r)*i/(prices.length-1), Y=v=>P.t+(H-P.t-P.b)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
+  const up=ys[ys.length-1]>=ys[0], col=up?"#16c784":"#ea3943";
+  let d=prices.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p.close).toFixed(1)}`).join("");
+  let grid="";for(let k=0;k<=4;k++){const v=lo-pad+((hi+pad)-(lo-pad))*k/4, y=Y(v);
+    grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="#1e293d"/><text x="${P.l-8}" y="${y+4}" fill="#5d6a83" font-size="11" text-anchor="end" font-family="monospace">${v.toFixed(1)}</text>`;}
+  const n=prices.length, lab=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H-6}" fill="#5d6a83" font-size="11" text-anchor="middle" font-family="monospace">${prices[i].date}</text>`).join("");
+  let fc="";
+  if(forecast&&forecast.dir){const x=X(n-1), y=Y(ys[n-1]), c=forecast.dir==="UP"?"#16c784":forecast.dir==="DOWN"?"#ea3943":"#f0b90b";
+    const tri=forecast.dir==="UP"?`M${x+18},${y-4} l8,-12 l8,12 z`:forecast.dir==="DOWN"?`M${x+18},${y+4} l8,12 l8,-12 z`:"";
+    fc=`<line x1="${x}" x2="${x+16}" y1="${y}" y2="${y}" stroke="${c}" stroke-dasharray="3 3"/><path d="${tri}" fill="${c}"/>
+        <text x="${x+26}" y="${forecast.dir==="UP"?y-22:y+30}" fill="${c}" font-size="11" text-anchor="middle" font-weight="700">${forecast.label||""}</text>`;}
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><linearGradient id="ar${svg.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${lab}<path d="${d} L${X(n-1)},${H-P.b} L${X(0)},${H-P.b} Z" fill="url(#ar${svg.id})"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>${fc}
+    <line id="${svg.id}-cross" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#8a96ad55" style="display:none"/>`;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-r.left)*(W/r.width)-P.l)/((W-P.l-P.r)/(n-1)))));
+    const cr=$(svg.id+"-cross"); if(!cr)return; cr.setAttribute("x1",X(i));cr.setAttribute("x2",X(i));cr.style.display="";
+    const tip=$("tip"); if(svg.id!=="pchart")return; tip.style.display="block"; tip.innerHTML=`<span class="num">${prices[i].date}</span><br><b class="num">$${prices[i].close.toFixed(2)}</b>`;
+    tip.style.left=(e.clientX-svg.parentElement.getBoundingClientRect().left+14)+"px"; tip.style.top=(e.clientY-svg.parentElement.getBoundingClientRect().top-10)+"px";};
+  svg.onmouseleave=()=>{const cr=$(svg.id+"-cross"); if(cr)cr.style.display="none"; $("tip").style.display="none";};
 }
-async function loadGrafana() {
-  try {
-    const c = await (await fetch("/dashboard/config", {cache: "no-store"})).json();
-    if (!c.grafana_dashboard) return;
-    $("grafana-frame").src = c.grafana_dashboard;
-    $("grafana-link").href = c.grafana_dashboard.replace("&kiosk", "");
-    $("grafana-card").style.display = "";
-  } catch (e) { /* Grafana optional */ }
+function setGauge(p){const a=(p===null||p===undefined)?0:(p-0.5)*180, r=80, rad=(a-90)*Math.PI/180;
+  $("needle").setAttribute("x2",(110+r*Math.cos(rad)).toFixed(1)); $("needle").setAttribute("y2",(115+r*Math.sin(rad)).toFixed(1));}
+
+let last=null;
+async function refresh(){
+  let d; try{const r=await fetch("/dashboard/data",{cache:"no-store"}); d=await r.json(); if(!r.ok){$("state").innerHTML=`<span class="dot"></span>${esc(d.error||"starting")}`;return;}}
+  catch(e){$("state").className="pill bad";$("state").innerHTML=`<span class="dot"></span>unreachable`;return;}
+  last=d; const st=d.status||{}, p=d.latest, m=d.model, w=(m&&m.walk_forward)||{};
+  $("roll").textContent=d.roll_no; $("mode").textContent=(d.mode||"").toUpperCase();
+  $("state").className="pill "+(/ERROR|FAILED|MISMATCH/.test(st.state||"")?"bad":"ok"); $("state").innerHTML=`<span class="dot"></span>${esc(st.state)}`;
+  const pr=d.prices||[]; if(pr.length>1){const a=pr[pr.length-1].close,b=pr[pr.length-2].close,c=(a/b-1);
+    $("t-close").textContent="$"+a.toFixed(2); $("t-chg").textContent=(c>=0?"+":"")+(100*c).toFixed(2)+"%"; $("t-chg").style.color=c>=0?"var(--up)":"var(--down)";}
+  $("t-upd").textContent=new Date().toLocaleTimeString(); $("nbars").textContent=pr.length;
+  let dir=null;
+  if(p){const ab=p.status==="ABSTAINED"; dir=ab?"ABSTAINED":p.direction;
+    $("dir").textContent=dir; $("dir").className="big "+(ab?"ABST":p.direction);
+    $("ptxt").textContent=ab?"no probability (unsafe input)":`P(up) ${f(p.probability_up,3)}`; setGauge(ab?0.5:p.probability_up);
+    $("asof").textContent=p.as_of||"—"; $("target").textContent=p.target_date||"— (offline)"; $("event").textContent=p.event_id||"—";
+    $("reason").textContent=p.reason_code||"—"; $("receipt").textContent=st.last_receipt_id||(d.mode==="offline"?"not submitted (offline)":"—");
+    $("t-dir").textContent=dir; $("t-dir").className=ab?"ABST":p.direction; $("t-p").textContent=ab?"—":f(p.probability_up,3);}
+  drawChart($("pchart"),pr,p?{dir:p.status==="ABSTAINED"?"ABST":p.direction,label:p.status==="ABSTAINED"?"abstain":`${p.direction} ${f(p.probability_up,2)}`}:null);
+  if(m){const h=m.holdout||{},b=m.baseline||{}, sk=w.brier_skill, sks=sk===undefined?"—":(sk>=0?"+":"")+pct(sk);
+    [["hb",f(h.brier)],["bb",f(b.brier)],["h-hb",f(h.brier)],["h-bb",f(b.brier)],["skill",sks],["h-skill",sks],["t-skill",sks]].forEach(([k,v])=>$(k).textContent=v);
+    ["skill","h-skill","t-skill"].forEach(k=>$(k).style.color=(sk||0)>=0?"var(--up)":"var(--down)");
+    $("acc").textContent=`${pct(w.accuracy)} / ${pct(w.balanced_accuracy)}`; $("auc").textContent=f(w.auc,3);
+    $("mver").innerHTML=pill(m.version,"ok"); $("mfam").textContent=`${m.family} ${JSON.stringify(m.params)}`; $("mthru").textContent=m.trained_through;
+    $("mrows").textContent=m.n_train; $("mrun").textContent=m.mlflow_run_id||"—"; $("msha").textContent=m.sha256; $("t-model").textContent=m.version;}
+  const dr=d.drift; if(dr&&dr.data){$("driftpill").outerHTML=`<span id="driftpill" class="pill ${dr.detected?"warn":"ok"}">${dr.detected?"DRIFT":"STABLE"}</span>`;
+    $("t-drift").textContent=dr.detected?"DRIFT":"stable"; $("t-drift").style.color=dr.detected?"var(--warn)":"var(--up)";
+    const rows=Object.entries(dr.data.features||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${f(v.statistic,3)}</td><td class="num">${v.p_value<1e-4?v.p_value.toExponential(1):f(v.p_value,4)}</td><td>${v.drift?pill("drift","warn"):pill("ok","ok")}</td></tr>`);
+    const pf=dr.performance; if(pf)rows.push(`<tr><td>rolling Brier vs baseline</td><td class="num" colspan="2">${pf.model_brier===undefined?`need ${pf.min_required} matured (have ${pf.n})`:`${f(pf.model_brier)} vs ${f(pf.baseline_brier)}`}</td><td>${pf.detected?pill("drift","warn"):pill("ok","ok")}</td></tr>`);
+    $("drifttb").innerHTML=rows.join("")||`<tr><td colspan="4" class="muted">insufficient history</td></tr>`;}
+  const mp=(d.matured||{}).performance||{}; $("mn").textContent=(d.matured||{}).n||0; $("h-mat").textContent=(d.matured||{}).n||0;
+  $("rmb").textContent=f(mp.model_brier); $("rbb").textContent=f(mp.baseline_brier); $("racc").textContent=pct(mp.accuracy);
+  const rec=d.recent||[]; $("t-acc").textContent=rec.filter(r=>[200,201].includes(r.http_status)).length;
+  if(rec.length)$("recent").innerHTML=rec.map(r=>{const dec=r.status==="PREDICTED"?`<b class="${r.direction}">${r.direction==="UP"?"▲":"▼"} ${r.direction}</b>`:pill(r.reason_code,"warn");
+    const sub=[200,201].includes(r.http_status)?pill(r.http_status+" accepted","ok"):pill(r.http_status??"error","bad");
+    return `<tr><td class="num">${esc(r.event_id)}</td><td class="num">${esc(r.as_of)} → ${esc(r.target_date)}</td><td>${dec}</td><td class="num">${f(r.probability_up,3)}</td><td>${esc(r.model_version)}</td><td>${sub}</td></tr>`;}).join("");
+  $("models").innerHTML=(d.models||[]).map(x=>{const k=x.status==="serving"?"ok":/rejected|failed/.test(x.status)?"bad":"";return `<tr><td>${esc(x.version)}</td><td>${pill(x.status,k)}</td><td class="num">${f(x.holdout_brier)}</td></tr>`;}).join("");
+  $("history").innerHTML=(d.lifecycle||[]).slice(0,4).map(h=>`<span class="num">${esc((h.ts||"").replace("T"," ").replace("Z",""))}</span> · <b>${esc(h.action)}</b> ${esc(h.from||h.version||"")}${h.to?" → "+esc(h.to):""} <span class="muted">(${esc(h.reason)})</span>`).join("<br>");
 }
-loadGrafana();
-refresh(); setInterval(refresh, 10000);
+
+async function runScore(){
+  const url=$("surl").value.trim(); if(!url){$("serr").textContent="Paste a URL first.";return;}
+  $("serr").textContent=""; $("sbtn").innerHTML=`<span class="spin"></span> Scoring…`; $("sbtn").disabled=true;
+  try{const r=await fetch("/api/score-url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,token:$("stok").value||null})});
+    const d=await r.json(); if(!r.ok)throw new Error(d.error||("HTTP "+r.status));
+    $("sres").style.display="grid"; $("r-asof").textContent=d.as_of; $("r-dir").textContent=(d.direction==="UP"?"▲ ":"▼ ")+d.direction; $("r-dir").className="big "+d.direction;
+    $("r-p").textContent=`P(up) ${f(d.probability_up,3)}`; $("r-rows").textContent=d.rows_received;
+    $("r-val").textContent=`${d.validation.valid} / ${d.validation.rejected}`; $("r-model").textContent=d.model_version;
+    $("r-drift").innerHTML=d.drift.detected?pill("DRIFT","warn"):(d.drift.sufficient?pill("stable","ok"):pill("too short","")) ;
+    const rs=d.validation.reasons||{}; $("r-reasons").textContent=Object.keys(rs).length?("Rejected rows: "+Object.entries(rs).map(([k,v])=>`${k}×${v}`).join(", ")):`All rows passed validation · source ${d.source} · data sha256 ${String(d.data_sha256||"").slice(0,12)}…`;
+    $("r-warn").textContent=d.in_sample_warning?`Note: the serving model was trained through ${d.model_trained_through}, which covers this as-of date, so this forecast is in-sample.`:"";
+    drawChart($("rchart"),d.prices,{dir:d.direction,label:`${d.direction} ${f(d.probability_up,2)}`});
+  }catch(e){$("serr").textContent="⚠ "+e.message; $("sres").style.display="none";}
+  finally{$("sbtn").textContent="Run forecast"; $("sbtn").disabled=false;}
+}
+$("sbtn").onclick=runScore; $("surl").addEventListener("keydown",e=>{if(e.key==="Enter")runScore();});
+
+(async()=>{try{const c=await (await fetch("/dashboard/config",{cache:"no-store"})).json();
+  if(c.grafana_dashboard){$("gframe").src=c.grafana_dashboard.replace("theme=light","theme=dark"); $("glink").href=c.grafana_dashboard.replace("&kiosk","").replace("theme=light","theme=dark"); $("grafana").style.display="";}}catch(e){}})();
+window.addEventListener("resize",()=>last&&drawChart($("pchart"),last.prices,null));
+refresh(); setInterval(refresh,10000);
 </script>
 </body>
 </html>

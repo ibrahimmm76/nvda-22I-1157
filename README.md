@@ -33,7 +33,15 @@ curl localhost:8000/ready         # {"ready":true,"model_version":"nvda-v1"} aft
 | Service | URL |
 |---|---|
 | **Web dashboard** | http://localhost:8000/ : latest forecast, model quality vs. baseline, drift statistics, recent decisions, model lifecycle, plus the **embedded Grafana operations dashboard** (refreshes every 10 s; Grafana location from `GRAFANA_PUBLIC_URL`) |
-| Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`, `/dashboard/data`) |
+| Student API | http://localhost:8000 (`/health`, `/ready`, `/prediction/latest`, `/metrics`, `/agent/status`, `/dashboard/data`, `POST /api/score-url`) |
+
+**Score any dataset (on the dashboard).** Paste a public URL of a CSV
+(`date,open,high,low,close,volume`, multi-ticker files filtered to NVDA) or a JSON list of
+bars, or the instructor's `/v1/bars` shape (an optional bearer token is used once and never
+stored). The service fetches it, validates every row with the data contract, runs the drift
+test and forecasts the next session with the serving model. It is **sandboxed**: it never
+changes the live agent, its history, the model registry or any submission. SSRF guard:
+http(s) only, public addresses only, no redirects, ≤ 2 MB, 10 s timeout.
 | MLflow | http://localhost:5050 (experiment `nvda-direction`; host port set by `MLFLOW_HOST_PORT`, because macOS uses 5000 for AirPlay) |
 | Prometheus | http://localhost:9090 (alert rules under *Alerts*) |
 | Grafana | http://localhost:3000 (admin / `GRAFANA_ADMIN_PASSWORD`, dashboard *NVDA → Operations*) |

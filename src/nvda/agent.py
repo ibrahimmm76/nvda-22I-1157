@@ -592,7 +592,9 @@ class Agent:
         matured = self.st.get("matured", [])
         perf = performance_drift(matured) if matured else None
         history = [h for h in reg["history"]][-10:]
+        prices = [{"date": h["date"], "close": h["close"]} for h in self.history[-180:]]
         return {"roll_no": self.s.roll_no, "mode": self.s.data_mode, "status": dict(self.status),
+                "prices": prices,
                 "latest": self.latest_payload, "model": model, "drift": self.last_drift,
                 "recent": list(dedup.values())[-n_recent:][::-1],
                 "matured": {"n": len(matured), "performance": perf,

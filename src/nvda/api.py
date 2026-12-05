@@ -7,6 +7,7 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
+from pydantic import BaseModel
 from pathlib import Path
 
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -18,6 +19,11 @@ from .config import ConfigError, load_settings
 from .evidence import _clean
 
 log = logging.getLogger("nvda")
+
+
+class ScoreRequest(BaseModel):
+    url: str
+    token: str | None = None
 
 
 def create_app(agent: Agent | None = None, start_agent: bool = True) -> FastAPI:
@@ -64,6 +70,21 @@ def create_app(agent: Agent | None = None, start_agent: bool = True) -> FastAPI:
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index():
         return HTMLResponse(page.read_text(encoding="utf-8"))
+
+    @app.post("/api/score-url")
+    def score(req: ScoreRequest):
+        """Score a pasted dataset URL. Sandboxed: never touches the agent, registry or submissions."""
+        from .scoring import ScoreError, score_url
+        a = holder["agent"]
+        if not a:
+            return JSONResponse({"error": "service starting"}, status_code=503)
+        try:
+            res = score_url(req.url, a.registry, req.token or None)
+        except ScoreError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=422)
+        except Exception as exc:  # network etc.
+            return JSONResponse({"error": f"could not fetch or score: {type(exc).__name__}"}, status_code=502)
+        return JSONResponse(_clean(json.loads(json.dumps(res, default=str))))
 
     @app.get("/dashboard/config")
     def dashboard_config():

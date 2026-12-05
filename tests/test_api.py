@@ -19,7 +19,7 @@ def test_endpoints_and_dashboard(settings_factory):
                        "drift_detected", "last_receipt_id"}
     assert "nvda_predictions_total" in c.get("/metrics").text
     page = c.get("/")
-    assert page.status_code == 200 and "NVDA Market Intelligence" in page.text
+    assert page.status_code == 200 and "Market Intelligence" in page.text and "Score any dataset" in page.text
     d = c.get("/dashboard/data")
     assert d.status_code == 200
     body = d.json()
