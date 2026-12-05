@@ -7,6 +7,11 @@ validates the snapshot, checks for drift, predicts or abstains, submits
 exactly once per event, and retrains, gates and promotes or rejects models
 with no manual steps.
 
+> **Live deployment:** **https://nvda-22i-1157.onrender.com** (dashboard + API: `/health`, `/ready`,
+> `/prediction/latest`, `/metrics`, `/agent/status`). Hosted on Render's free tier from
+> `deploy/render/app.Dockerfile`. The first request after an idle period can take about 50 s while
+> the instance wakes up.
+
 | Document | Contents |
 |---|---|
 | [PLAN.md](PLAN.md) | Initial plan and how it evolved |
