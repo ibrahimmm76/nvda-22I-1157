@@ -1,0 +1,15 @@
+# secrets
+.env
+*.secret
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# runtime state (lives in docker volumes)
+state/
+mlruns/
+mlflow_data/
+/data/nvda.csv
+.dvc/tmp
+.dvc/cache
