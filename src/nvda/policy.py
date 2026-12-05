@@ -30,5 +30,6 @@ PERF_WINDOW = 20
 # ---- quality gate ---------------------------------------------------------
 GATE_BASELINE_TOLERANCE = 0.005    # candidate Brier <= baseline Brier + tol
 GATE_INCUMBENT_TOLERANCE = 0.002   # candidate Brier <= incumbent Brier + tol
+GATE_MIN_INCUMBENT_OOS = 20        # incumbent compared only on >= 20 rows it was not trained on
 GATE_MIN_PROB_STD = 1e-4           # reject degenerate constant predictors
 RETRAIN_COOLDOWN_EVENTS = 5        # min events between drift-triggered retrains

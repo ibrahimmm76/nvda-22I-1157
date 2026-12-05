@@ -31,7 +31,7 @@ def _noop(*_a, **_k):
 
 
 def quality_gate(cand_p: np.ndarray, y: np.ndarray, base_p: np.ndarray,
-                 inc_p: np.ndarray | None) -> dict:
+                 inc_p: np.ndarray | None, inc_mask: np.ndarray | None = None) -> dict:
     """Frozen promotion criteria. All must hold for a PASS."""
     cand_p = np.asarray(cand_p, dtype=float)
     checks = {}
@@ -42,11 +42,14 @@ def quality_gate(cand_p: np.ndarray, y: np.ndarray, base_p: np.ndarray,
     checks["beats_baseline"] = bool(cm["brier"] <= bm["brier"] + policy.GATE_BASELINE_TOLERANCE)
     im = None
     if inc_p is not None:
-        im = M.metrics(y, inc_p)
-        checks["beats_incumbent"] = bool(cm["brier"] <= im["brier"] + policy.GATE_INCUMBENT_TOLERANCE)
+        m = np.ones(len(y), bool) if inc_mask is None else np.asarray(inc_mask, bool)
+        im = M.metrics(y[m], np.asarray(inc_p)[m])
+        cm_oos = M.metrics(y[m], cand_p[m]) if checks["finite_in_range"] else {"brier": float("inf")}
+        im["candidate_brier_same_rows"] = cm_oos["brier"]
+        checks["beats_incumbent"] = bool(cm_oos["brier"] <= im["brier"] + policy.GATE_INCUMBENT_TOLERANCE)
     # Bootstrap: with no incumbent the service would otherwise have NO model and abstain on every
     # event (Brier loss 1). The baseline comparison is then advisory, but the safety checks still apply.
-    bootstrap = inc_p is None
+    bootstrap = inc_mask is None
     required = {k: v for k, v in checks.items() if not (bootstrap and k == "beats_baseline")}
     return {"passed": all(required.values()), "checks": checks, "bootstrap": bootstrap,
             "candidate": cm, "baseline": bm, "incumbent": im,
@@ -83,7 +86,13 @@ def train_and_gate(rows_df: pd.DataFrame, data_sha256: str, registry: Registry, 
         cand_p = cand.predict_proba(hold)
         base_p = M.rolling_baseline(y, dev["label"].values)
         inc = registry.load_serving()
-        inc_p = inc[1].predict_proba(hold) if inc else None
+        inc_p, inc_mask = None, None
+        if inc:
+            # compare against the incumbent only on rows it has NOT been trained on; otherwise the
+            # incumbent is scored in-sample and no retrain could ever win (found in testing)
+            inc_mask = (hold["label_date"] > inc[1].trained_through).values
+            if inc_mask.sum() >= policy.GATE_MIN_INCUMBENT_OOS:
+                inc_p = inc[1].predict_proba(hold)
         cv = M.walk_forward(tr, cand.family, n_folds=5, **cand.params)
     except Exception as exc:
         details = {"reason": f"training_error: {exc}", "trigger": trigger}
@@ -93,7 +102,8 @@ def train_and_gate(rows_df: pd.DataFrame, data_sha256: str, registry: Registry, 
     emit("TRAIN", "COMPLETED", {"labeled_rows": len(tr), "label_cutoff": str(tr["label_date"].iloc[-1]),
                                 "data_sha256": data_sha256, "data_version": data_version,
                                 "trigger": trigger, "cv": cv}, None)
-    gate = quality_gate(cand_p, y, base_p, inc_p)
+    gate = quality_gate(cand_p, y, base_p, inc_p, inc_mask)
+    gate["incumbent_oos_rows"] = int(inc_mask.sum()) if inc_mask is not None else 0
     inc_version = inc[0]["version"] if inc else None
     emit("QUALITY_CHECK", "PASS" if gate["passed"] else "FAIL",
          {**gate, "incumbent_version": inc_version}, inc_version)
