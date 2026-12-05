@@ -120,3 +120,13 @@ Kubernetes bonus → extra dashboard panels → extra features.
 ## 6. Evolution
 
 - v1 (initial): this plan.
+- v2 (≈ minute 25): model choice changed from "logreg vs. gradient boosting, pick the better one"
+  to strongly shrunk logistic regression (C=0.003, 500-row window) after walk-forward showed
+  every weakly regularised model, and boosting, losing to the base-rate baseline (DECISIONS D4).
+- v3 (≈ minute 60): Docker rehearsal against the mock API found two defects (quality gate scoring
+  the incumbent in-sample; leakage when the bootstrap model was fitted past visible replay
+  data). Added "fix" commits and regression tests before continuing (DECISIONS D11).
+- v4 (≈ minute 75): added an explicit replay rehearsal (mock with injected faults) as evidence,
+  and a model manifest/MLflow export step (`nvda.manifest`) to tie data → model → run → receipt.
+- Cut list status: Kubernetes bonus deferred (only if time remains after Slack evidence and
+  the individual exercise).
