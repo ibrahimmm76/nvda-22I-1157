@@ -1,0 +1,127 @@
+{
+  "generated_utc": "2026-12-05T07:53:22Z",
+  "dataset": "data/nvda.csv",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "labeled_rows": 1238,
+  "folds": 8,
+  "test_block": 60,
+  "method": "expanding-window walk-forward, fit strictly before each block",
+  "selected": "logreg C=0.003 w500 (frozen)",
+  "results": [
+    {
+      "name": "logreg C=0.003 w500 (frozen)",
+      "family": "logreg",
+      "params": {
+        "C": 0.003
+      },
+      "train_window": 500,
+      "n": 480,
+      "brier": 0.24598087501949098,
+      "log_loss": 0.6856336482833594,
+      "accuracy": 0.575,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.5001689459550782,
+      "auc": 0.48642208034713946,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": 0.012306345207329872
+    },
+    {
+      "name": "logreg C=0.003 w250",
+      "family": "logreg",
+      "params": {
+        "C": 0.003
+      },
+      "train_window": 250,
+      "n": 480,
+      "brier": 0.24625409279072918,
+      "log_loss": 0.6856264987781905,
+      "accuracy": 0.5666666666666667,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.49097472924187724,
+      "auc": 0.4769077555085273,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": 0.011209286507106953
+    },
+    {
+      "name": "logreg C=0.01 w500",
+      "family": "logreg",
+      "params": {
+        "C": 0.01
+      },
+      "train_window": 500,
+      "n": 480,
+      "brier": 0.24667521246742793,
+      "log_loss": 0.6883218605194498,
+      "accuracy": 0.55,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.4864042965623944,
+      "auc": 0.48489267485906357,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": 0.009518353289023507
+    },
+    {
+      "name": "logreg C=0.05 w750",
+      "family": "logreg",
+      "params": {
+        "C": 0.05
+      },
+      "train_window": 750,
+      "n": 480,
+      "brier": 0.24793543679318503,
+      "log_loss": 0.6915345658431263,
+      "accuracy": 0.5375,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.4907079724707012,
+      "auc": 0.5045081894328751,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": 0.004458140497817564
+    },
+    {
+      "name": "instructor baseline (60-label UP rate)",
+      "family": "baseline",
+      "params": {},
+      "train_window": 60,
+      "n": 480,
+      "brier": 0.2490457175925926,
+      "log_loss": 0.6914927663325965,
+      "accuracy": 0.55,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.49035229677579983,
+      "auc": 0.4698209172876172,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": 0.0
+    },
+    {
+      "name": "logreg C=0.5 w750",
+      "family": "logreg",
+      "params": {
+        "C": 0.5
+      },
+      "train_window": 750,
+      "n": 480,
+      "brier": 0.24918865531086767,
+      "log_loss": 0.694575337517333,
+      "accuracy": 0.525,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.48908964805889993,
+      "auc": 0.5068378652344792,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": -0.0005739416829038113
+    },
+    {
+      "name": "hist-gradient-boosting d2",
+      "family": "hgb",
+      "params": {},
+      "train_window": 750,
+      "n": 480,
+      "brier": 0.25542802782821483,
+      "log_loss": 0.7050417447815935,
+      "accuracy": 0.50625,
+      "up_rate": 0.5770833333333333,
+      "balanced_accuracy": 0.46889616048087357,
+      "auc": 0.47115470114349733,
+      "baseline_brier": 0.2490457175925926,
+      "brier_skill": -0.02562706276308213
+    }
+  ]
+}

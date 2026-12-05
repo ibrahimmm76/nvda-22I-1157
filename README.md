@@ -65,6 +65,7 @@ The full stack, with monitoring, needs the repo's `compose.yaml` and
 | Command | What it does |
 |---|---|
 | `make test` | pytest suite inside the deployment image (48 tests) |
+| `docker compose exec app python -m nvda.select_model` | reproducible model selection: walk-forward comparison of every candidate against the baseline, logged to MLflow (`nvda-model-selection`) and to `evidence/model_selection.json` |
 | `make train` | validate currently visible data (dev CSV offline, API history in replay) → train → gate → promote/reject, logged to MLflow |
 | `make export-evidence` | copy runtime evidence + registry out of the named volumes into `evidence/runtime/` |
 | `docker compose -p nvda-rehearsal --env-file .env.mock --profile mock up --build -d` | local replay rehearsal against the mock instructor API, in a **separate project with its own volumes** (`.env.mock`: `DATA_MODE=replay`, `MARKET_API_URL=http://mock:9000`, token `test-token`, session `mock-01`, `MOCK_FAULTS=3:null_close,...`). Stop the main stack first because the ports are shared |

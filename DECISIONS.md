@@ -66,6 +66,12 @@ Brier skill. Accuracy and balanced accuracy are reported too.
 | HistGradientBoosting (depth 2) | 0.2567 | 0.2502 | −2.6% | 51.9% |
 | **LogReg C=0.003, window 500** | **0.2485** | 0.2502 | **+0.7%** | 54.2% |
 
+The comparison can be reproduced on any snapshot with `python -m nvda.select_model`. It logs
+every candidate, plus the baseline, as its own MLflow run (experiment `nvda-model-selection`)
+and writes `evidence/model_selection.json`. On v2, ranked by out-of-sample Brier:
+frozen logreg C=0.003/w500 0.2460 < C=0.003/w250 0.2463 < C=0.01/w500 0.2467 < C=0.05/w750
+0.2479 < baseline 0.2490 < C=0.5/w750 0.2492 < gradient boosting 0.2554.
+
 On snapshot v2 the same configuration scores 0.2460 against a baseline of
 0.2490 (+1.2% skill). Promoted model nvda-v2: holdout Brier 0.2425 against
 baseline 0.2498, and walk-forward skill +2.5% (`evidence/model_manifest.json`).
