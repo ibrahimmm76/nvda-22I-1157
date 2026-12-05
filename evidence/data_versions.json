@@ -9,7 +9,27 @@
       "file_sha256": "cf1079a70c6c10c3b09cd8640283b914f6e2f13baa5a508462aa5825a012c281",
       "canonical_sha256": "368963fde00c2567548f614e428eaeb5281779271674d368a9c7ed508e904090",
       "source": "all_stocks_5yr.csv",
-      "symbol": "NVDA"
+      "symbol": "NVDA",
+      "dvc_md5": "d06174d90014270fd6a3075333911073",
+      "description": "initial training snapshot (history through 2017-08-31)"
+    },
+    {
+      "version": "v2",
+      "path": "data/nvda.csv",
+      "rows": 1259,
+      "first_date": "2013-02-08",
+      "last_date": "2018-02-07",
+      "file_sha256": "6d80d60da89c5d042727e55f9c286f7eb7ecac67076076d84a96fb9bd51b849f",
+      "canonical_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+      "source": "all_stocks_5yr.csv",
+      "symbol": "NVDA",
+      "dvc_md5": "17eca3c1eff911c0870caa6cc8b5cf2d",
+      "description": "changed snapshot: full development history through 2018-02-07 (+109 sessions)"
     }
-  ]
+  ],
+  "dvc": {
+    "tracked_file": "data/nvda.csv.dvc",
+    "remote": "packaged (dvc_store/, committed in git)",
+    "reproduce": "git checkout <commit> && dvc pull data/nvda.csv.dvc"
+  }
 }
