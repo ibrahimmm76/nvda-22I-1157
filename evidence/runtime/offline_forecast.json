@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "roll_no": "22I-1157",
+  "session_id": "offline",
+  "event_id": "offline",
+  "symbol": "NVDA",
+  "as_of": "2017-08-31",
+  "target_date": null,
+  "drift_detected": false,
+  "status": "PREDICTED",
+  "direction": "UP",
+  "probability_up": 0.559909,
+  "model_version": "nvda-v1",
+  "model_sha256": "7f8c6b82b0d1daaa6d28aef6f0ddda8473d02cdde1ff904ec9e92717906e7423",
+  "trained_through": "2017-08-31",
+  "data_sha256": "6da19693afc69edc91d28ae978cd8492d9727e4171fd3ddf6ea803d74b7ba7fd",
+  "reason_code": "OK",
+  "note": "offline mode: local forecast only, never submitted"
+}

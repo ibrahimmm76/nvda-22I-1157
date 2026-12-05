@@ -1,0 +1,88 @@
+# HELP nvda_predictions_total Accepted prediction records by status
+# TYPE nvda_predictions_total counter
+nvda_predictions_total{status="PREDICTED"} 18.0
+nvda_predictions_total{status="ABSTAINED"} 3.0
+# HELP nvda_predictions_created Accepted prediction records by status
+# TYPE nvda_predictions_created gauge
+nvda_predictions_created{status="PREDICTED"} 1.7964503561227555e+09
+nvda_predictions_created{status="ABSTAINED"} 1.7964503561227627e+09
+# HELP nvda_data_validation_failures_total Rows or snapshots failing data validation
+# TYPE nvda_data_validation_failures_total counter
+nvda_data_validation_failures_total 5.0
+# HELP nvda_data_validation_failures_created Rows or snapshots failing data validation
+# TYPE nvda_data_validation_failures_created gauge
+nvda_data_validation_failures_created 1.7964503561226203e+09
+# HELP nvda_drift_detected 1 if the latest drift check detected drift
+# TYPE nvda_drift_detected gauge
+nvda_drift_detected 0.0
+# HELP nvda_model_retrains_total Retraining outcomes
+# TYPE nvda_model_retrains_total counter
+nvda_model_retrains_total{outcome="promoted"} 3.0
+nvda_model_retrains_total{outcome="rejected"} 0.0
+nvda_model_retrains_total{outcome="failed"} 0.0
+# HELP nvda_model_retrains_created Retraining outcomes
+# TYPE nvda_model_retrains_created gauge
+nvda_model_retrains_created{outcome="promoted"} 1.7964503561227674e+09
+nvda_model_retrains_created{outcome="rejected"} 1.7964503561227715e+09
+nvda_model_retrains_created{outcome="failed"} 1.7964503561227753e+09
+# HELP nvda_prediction_latency_seconds Event processing duration (fetch to submission), excluding polling
+# TYPE nvda_prediction_latency_seconds histogram
+nvda_prediction_latency_seconds_bucket{le="0.05"} 21.0
+nvda_prediction_latency_seconds_bucket{le="0.1"} 21.0
+nvda_prediction_latency_seconds_bucket{le="0.25"} 21.0
+nvda_prediction_latency_seconds_bucket{le="0.5"} 21.0
+nvda_prediction_latency_seconds_bucket{le="1.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="2.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="5.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="10.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="30.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="60.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="90.0"} 21.0
+nvda_prediction_latency_seconds_bucket{le="+Inf"} 21.0
+nvda_prediction_latency_seconds_count 21.0
+nvda_prediction_latency_seconds_sum 0.7054843460007305
+# HELP nvda_prediction_latency_seconds_created Event processing duration (fetch to submission), excluding polling
+# TYPE nvda_prediction_latency_seconds_created gauge
+nvda_prediction_latency_seconds_created 1.7964503561226583e+09
+# HELP nvda_submission_failures_total Failed submission attempts
+# TYPE nvda_submission_failures_total counter
+nvda_submission_failures_total 0.0
+# HELP nvda_submission_failures_created Failed submission attempts
+# TYPE nvda_submission_failures_created gauge
+nvda_submission_failures_created 1.796450356122692e+09
+# HELP nvda_drift_statistic Max KS statistic of the latest drift check
+# TYPE nvda_drift_statistic gauge
+nvda_drift_statistic 0.334
+# HELP nvda_last_probability_up Last predicted probability of UP
+# TYPE nvda_last_probability_up gauge
+nvda_last_probability_up 0.576697
+# HELP nvda_model_info Serving model identity
+# TYPE nvda_model_info gauge
+nvda_model_info{sha256="af1b906a41e59ee4a9ba4cecddf7f9b8a9f4747b4bde87784d7a2fdea118c6d0",trained_through="2017-11-13",version="nvda-v3"} 1.0
+# HELP nvda_model_ready 1 when a verified model is loaded
+# TYPE nvda_model_ready gauge
+nvda_model_ready 1.0
+# HELP nvda_events_processed_total Events processed by outcome
+# TYPE nvda_events_processed_total counter
+nvda_events_processed_total{outcome="PREDICTED"} 18.0
+nvda_events_processed_total{outcome="ABSTAINED"} 3.0
+# HELP nvda_events_processed_created Events processed by outcome
+# TYPE nvda_events_processed_created gauge
+nvda_events_processed_created{outcome="PREDICTED"} 1.796450363006699e+09
+nvda_events_processed_created{outcome="ABSTAINED"} 1.7964503740963435e+09
+# HELP nvda_poll_errors_total Failed session/bars polls
+# TYPE nvda_poll_errors_total counter
+nvda_poll_errors_total 0.0
+# HELP nvda_poll_errors_created Failed session/bars polls
+# TYPE nvda_poll_errors_created gauge
+nvda_poll_errors_created 1.7964503561227283e+09
+# HELP nvda_evidence_outbox_pending Agent events awaiting central delivery
+# TYPE nvda_evidence_outbox_pending gauge
+nvda_evidence_outbox_pending 0.0
+# HELP nvda_rolling_brier Rolling Brier score on matured forecasts
+# TYPE nvda_rolling_brier gauge
+nvda_rolling_brier{who="model"} 0.252362080090353
+nvda_rolling_brier{who="baseline"} 0.26921568627450976
+# HELP nvda_last_event_timestamp_seconds Unix time of last processed event
+# TYPE nvda_last_event_timestamp_seconds gauge
+nvda_last_event_timestamp_seconds 1.7964504830167644e+09

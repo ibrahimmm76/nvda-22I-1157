@@ -1,0 +1,192 @@
+{
+  "roll_no": "22I-1157",
+  "serving_version": "nvda-v2",
+  "serving": {
+    "version": "nvda-v2",
+    "status": "serving",
+    "path": "/state/models/nvda-v2.joblib",
+    "sha256": "71d1f030be3ed86e542a277ea4d4a19325b38329223b519a67eb5a085d6dd478",
+    "trained_through": "2018-02-07",
+    "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+    "mlflow_run_id": "95286267341e4d04b7e66306940b53db",
+    "family": "logreg",
+    "params": {
+      "C": 0.003
+    },
+    "validation": {
+      "holdout": {
+        "accuracy": 0.5666666666666667,
+        "auc": 0.583710407239819,
+        "balanced_accuracy": 0.5,
+        "brier": 0.24249076825976087,
+        "log_loss": 0.677883706959058,
+        "n": 60,
+        "up_rate": 0.5666666666666667
+      },
+      "baseline": {
+        "accuracy": 0.5666666666666667,
+        "auc": 0.40271493212669685,
+        "balanced_accuracy": 0.5,
+        "brier": 0.2497546296296297,
+        "log_loss": 0.6929309301921139,
+        "n": 60,
+        "up_rate": 0.5666666666666667
+      },
+      "incumbent": {
+        "accuracy": 0.5666666666666667,
+        "auc": 0.6425339366515836,
+        "balanced_accuracy": 0.5,
+        "brier": 0.24067744210323364,
+        "candidate_brier_same_rows": 0.24249076825976087,
+        "log_loss": 0.674146697131661,
+        "n": 60,
+        "up_rate": 0.5666666666666667
+      },
+      "checks": {
+        "beats_baseline": true,
+        "beats_incumbent": true,
+        "finite_in_range": true,
+        "not_degenerate": true
+      },
+      "walk_forward": {
+        "accuracy": 0.5666666666666667,
+        "auc": 0.5000904977375565,
+        "balanced_accuracy": 0.5,
+        "baseline_brier": 0.251424074074074,
+        "brier": 0.24503950904750127,
+        "brier_skill": 0.025393610576414982,
+        "log_loss": 0.6831267906163971,
+        "n": 300,
+        "up_rate": 0.5666666666666667
+      }
+    }
+  },
+  "models": [
+    {
+      "version": "nvda-v1",
+      "status": "retired",
+      "path": "/state/models/nvda-v1.joblib",
+      "sha256": "7f8c6b82b0d1daaa6d28aef6f0ddda8473d02cdde1ff904ec9e92717906e7423",
+      "trained_through": "2017-08-31",
+      "data_sha256": "368963fde00c2567548f614e428eaeb5281779271674d368a9c7ed508e904090",
+      "mlflow_run_id": "1fe8f027b35d4e9d87bab5bc0f83cb3e",
+      "family": "logreg",
+      "params": {
+        "C": 0.003
+      },
+      "validation": {
+        "holdout": {
+          "accuracy": 0.5333333333333333,
+          "auc": 0.4430803571428571,
+          "balanced_accuracy": 0.5,
+          "brier": 0.24983415697268233,
+          "log_loss": 0.6927295165209533,
+          "n": 60,
+          "up_rate": 0.5333333333333333
+        },
+        "baseline": {
+          "accuracy": 0.5333333333333333,
+          "auc": 0.49441964285714285,
+          "balanced_accuracy": 0.5,
+          "brier": 0.25286111111111115,
+          "log_loss": 0.6991188006340833,
+          "n": 60,
+          "up_rate": 0.5333333333333333
+        },
+        "incumbent": null,
+        "checks": {
+          "beats_baseline": true,
+          "finite_in_range": true,
+          "not_degenerate": true
+        },
+        "walk_forward": {
+          "accuracy": 0.56,
+          "auc": 0.4784000721500722,
+          "balanced_accuracy": 0.5,
+          "baseline_brier": 0.2512296296296296,
+          "brier": 0.247379093897105,
+          "brier_skill": 0.015326757987109918,
+          "log_loss": 0.6887017266497395,
+          "n": 300,
+          "up_rate": 0.56
+        }
+      }
+    },
+    {
+      "version": "nvda-v2",
+      "status": "serving",
+      "path": "/state/models/nvda-v2.joblib",
+      "sha256": "71d1f030be3ed86e542a277ea4d4a19325b38329223b519a67eb5a085d6dd478",
+      "trained_through": "2018-02-07",
+      "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+      "mlflow_run_id": "95286267341e4d04b7e66306940b53db",
+      "family": "logreg",
+      "params": {
+        "C": 0.003
+      },
+      "validation": {
+        "holdout": {
+          "accuracy": 0.5666666666666667,
+          "auc": 0.583710407239819,
+          "balanced_accuracy": 0.5,
+          "brier": 0.24249076825976087,
+          "log_loss": 0.677883706959058,
+          "n": 60,
+          "up_rate": 0.5666666666666667
+        },
+        "baseline": {
+          "accuracy": 0.5666666666666667,
+          "auc": 0.40271493212669685,
+          "balanced_accuracy": 0.5,
+          "brier": 0.2497546296296297,
+          "log_loss": 0.6929309301921139,
+          "n": 60,
+          "up_rate": 0.5666666666666667
+        },
+        "incumbent": {
+          "accuracy": 0.5666666666666667,
+          "auc": 0.6425339366515836,
+          "balanced_accuracy": 0.5,
+          "brier": 0.24067744210323364,
+          "candidate_brier_same_rows": 0.24249076825976087,
+          "log_loss": 0.674146697131661,
+          "n": 60,
+          "up_rate": 0.5666666666666667
+        },
+        "checks": {
+          "beats_baseline": true,
+          "beats_incumbent": true,
+          "finite_in_range": true,
+          "not_degenerate": true
+        },
+        "walk_forward": {
+          "accuracy": 0.5666666666666667,
+          "auc": 0.5000904977375565,
+          "balanced_accuracy": 0.5,
+          "baseline_brier": 0.251424074074074,
+          "brier": 0.24503950904750127,
+          "brier_skill": 0.025393610576414982,
+          "log_loss": 0.6831267906163971,
+          "n": 300,
+          "up_rate": 0.5666666666666667
+        }
+      }
+    }
+  ],
+  "promotion_history": [
+    {
+      "action": "PROMOTE",
+      "from": null,
+      "reason": "bootstrap_no_model",
+      "to": "nvda-v1",
+      "ts": "2026-12-05T05:55:06Z"
+    },
+    {
+      "action": "PROMOTE",
+      "from": "nvda-v1",
+      "reason": "dvc_snapshot_v2",
+      "to": "nvda-v2",
+      "ts": "2026-12-05T05:55:47Z"
+    }
+  ]
+}
